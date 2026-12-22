@@ -3,6 +3,7 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -27,8 +28,9 @@ async function open(scale) {
   const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x => x.type === 'page');
   const ws = new WebSocket(page.webSocketDebuggerUrl); await once(ws, 'open');
   let id = 0; const wait = new Map();
-  ws.onmessage = e => { const m = JSON.parse(e.data); if (wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); } };
-  const send = (method, params = {}) => new Promise(r => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (wait.has(m.id)) { wait.get(m.id)[0](m); wait.delete(m.id); } };
+  ws.onclose = () => { for (const [, no] of wait.values()) no(new Error('浏览器连接已断开')); wait.clear(); };   // 关浏览器时常常连接先断、回复不来，不处理就会一直等下去
+  const send = (method, params = {}) => new Promise((ok, no) => { if (ws.readyState !== 1) return no(new Error('浏览器连接已断开')); wait.set(++id, [ok, no]); ws.send(JSON.stringify({ id, method, params })); });
   const run = async expression => {
     const { result: r } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
@@ -49,6 +51,9 @@ const shot = async (b, t, type, q) => Buffer.from((await b.run(
 const ff = args => spawn('ffmpeg', ['-y', '-v', 'error', ...args], { stdio: ['pipe', 'inherit', 'inherit'] });
 const done = async p => { const [c] = await once(p, 'exit'); if (c) throw new Error('ffmpeg 退出码 ' + c); };
 
+// 多个进程排队：占住本机端口当锁，进程退出自动释放。整片渲染同时只有一个，检查和定格图最多三个
+async function hold(ports, what) { for (let said = 0; ; said = 1) { for (const p of ports) { const s = net.createServer(); if (await new Promise(r => { s.once('error', () => r(false)); s.listen({ port: p, host: '127.0.0.1', exclusive: true }, () => r(true)); })) { s.unref(); return; } } if (!said) console.log('排队等待：' + what); await sleep(1000); } }
+const light = ['--events', '--check', '--stills'].some(k => process.argv.includes(k)); await hold(light ? [47321, 47322, 47323] : [47311], light ? '检查/定格图' : '整片渲染');
 const began = Date.now(), stills = opt('stills', '');
 if (process.argv.includes('--events')) {
   const b = await open(); fs.writeFileSync(path.join(out, 'events.json'), JSON.stringify(await b.run('EVENTS'))); await b.close();

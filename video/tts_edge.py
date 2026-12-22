@@ -3,6 +3,7 @@
 # 输出 out/<场景>/voice/<id>.wav 与 cues.json；按「声音+语速+文本」缓存，改稿只重配改过的句子
 import argparse, asyncio, hashlib, json, pathlib, subprocess, sys, time
 import edge_tts
+import locks
 sys.stdout.reconfigure(encoding='utf-8')
 ap = argparse.ArgumentParser(); ap.add_argument('scene'); ap.add_argument('--voice', default='zh-CN-YunjianNeural'); ap.add_argument('--rate', default='-4%')
 A = ap.parse_args(); here = pathlib.Path(__file__).resolve().parent
@@ -41,4 +42,5 @@ async def main():
     print(f'{A.voice} {A.rate}: {len(r)} 句，缓存命中 {sum(x[1] for x in r)}，词 {sum(len(x[0]["cues"]) for x in r)}，{time.time() - b:.1f}s')
     for x in r:
         if x[2]: print('  未对上的词', x[0]['id'], x[2])
+queue = locks.hold(locks.TTS, '配音接口') if any(not (cache / (hashlib.sha1(f"{A.voice}|{A.rate}|{l.get('edge', l['text'])}".encode()).hexdigest()[:16] + '.json')).exists() for l in lines) else None
 asyncio.run(asyncio.wait_for(main(), 170))

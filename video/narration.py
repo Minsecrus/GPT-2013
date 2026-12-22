@@ -12,7 +12,11 @@ units = lambda s: len(re.findall(r'[\u3007\u4e00-\u9fff]', s)) + 2 * len(re.find
 HANG = re.compile(r'(?<=[一几两])行行|(?<=[〇一二三四五六七八九十百千万两几那这每整逐首余来多0-9])行(?![人驶动走程李云为])|行(?=[字号锁距业列间情])|(?<=命令)行|(?<=缓存)行|(?<=[银建])行')
 hang = lambda s: HANG.sub(lambda m: '航' * len(m[0]), s).replace('重新', '虫新').replace('倔强', '决酱')
 
-def build(num, say=(), cut={}, mute={}, post={}, pre={}):
+# 第五章起默认套用的读法（common=True 打开）
+COMMON = [('REDMI K90 Ultra', 'Redmi K 九十 Ultra'), ('K90 Ultra', 'K 九十 Ultra'), ('GPT-6.3', 'GPT 6.3'), ('20000mAh', '两万毫安时'), ('一二·九', '一二九'), ('408', '四零八'),
+          ('酷态科充电宝', '酷态科 充电宝'), ('深灰笔记本', '深灰 笔记本'), ('55 克', '五十五克'), ('Ctrl+C', 'Control C')]
+
+def build(num, say=(), cut={}, mute={}, post={}, pre={}, common=False):
     """say 改读 [(原文, 念法)]；cut 拆句 {段首: [(文本, 静默秒数或 None)]}；mute 只上画面 {段首: 秒}；post/pre 段后段前停顿"""
     P = [c for p in (root.parent / f'chapters/{num}.md').read_text('utf-8').split('\n') if (c := clean(p))]
     def key(d):
@@ -30,7 +34,7 @@ def build(num, say=(), cut={}, mute={}, post={}, pre={}):
             if m: l['silent'] = m
             else:
                 e = s
-                for a, b in say:
+                for a, b in [*say, *(COMMON if common else ())]:
                     if a in e: used.add(a); e = e.replace(a, b)
                 e = hang(e)
                 if e != s: l['edge'] = e

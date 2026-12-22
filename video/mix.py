@@ -31,6 +31,8 @@ def whir(d, v):                               # 机箱风扇：d 秒，v 越大�
     n = int(d * SR); t = np.arange(n) / SR; ph = 2 * np.pi * np.cumsum(170 + 640 * v * (1 - np.exp(-t * 1.6)) + 9 * np.sin(2 * np.pi * 5.3 * t)) / SR
     x = np.convolve(rng.standard_normal(n), np.ones(7) / 7, 'same'); return (.5 * np.sin(ph) + .3 * np.sin(2.01 * ph) + .16 * np.sin(3.02 * ph) + .5 * x) * np.minimum(1, t / .5) * np.minimum(1, (d - t) / .8)
 K = {'shutter': lambda: shutter(.22), 'crunch': lambda: crunch(.20), 'buzz': lambda: buzz(.10), 'beep': lambda: beep(.10), 'chalk': lambda: chalk(.30), 'bell': lambda: bell(.035), 'tick': lambda: tick(.22), 'win': lambda: win(.07), 'hit2': lambda: hit(.16), 'key': lambda: key(.16), 'del': lambda: key(.22), 'hit': lambda: hit(.5), 'out': lambda: fade(.07)}
+own = out.parent.parent / sys.argv[1] / 'sounds.py'                    # 某一章自己的音效：在 sounds.py 里往 K 加函数即可
+if own.exists(): exec(compile(own.read_text('utf-8'), str(own), 'exec'))
 ev = json.loads((out / 'events.json').read_text('utf-8'))
 for e in ev:
     x = (wind(e['d']) if e['k'] == 'wind' else whir(e['d'], e['v']) if e['k'] == 'whir' else K[e['k']]()) * e.get('g', 1); i = max(0, int(e['t'] * SR)); fx[i:i + len(x)] += x

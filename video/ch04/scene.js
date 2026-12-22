@@ -1,39 +1,26 @@
 // 第四章（上）：从雪后的校园到活动室，一直到压测崩盘。余票是全章的主角：一百张实心票，超卖的十四张是红色虚线
-const X = 240, N8 = { width: 780 };
-Object.assign(DARK, { grn: '#7fa583', blue: '#7db0e8', gold: '#d8b45c', pink: '#d98aa0', brz: '#a37c4c' }); Object.assign(PAPER, { grn: '#2f7040', blue: '#2f64a3', gold: '#8a6a1c', pink: '#a34a64', brz: '#7a5a30' }); Object.assign(P, DARK);
 const DAY = p => `2013-11-27  沈阳 · ${p}`, on = (h, p) => `2013-11-27 ${h}  沈阳 · ${p}`;
 window.CHAP = '第四章'; window.PLACE = on('19:00', '先锋网活动室');
 LN.p61.ct = LN.p61.ct.map((_, i) => LN.p61.t0 + i * .05);              // 附注不念，字出得快一些
 
 // ---- 实物 ----
-const rect = (x, y, w, h, c, { f, a = 1, lw = 3, dash, r = 0 } = {}) => { g.save(); g.globalAlpha = a; if (dash) g.setLineDash(dash === 1 ? [9, 9] : dash); g.beginPath(); g.roundRect(x, y, w, h, r); if (f) { g.fillStyle = c; g.fill(); } else { g.lineWidth = lw; g.strokeStyle = c; g.stroke(); } g.restore(); };
-const lab = (s, x, y, c = P.dim, { w = 400, a = 1, al } = {}) => tui((x - (al === 'c' ? cells(s) * CW / 2 : 0)) / CW, (y - 31) / CH, s, { c, w, a });
-const poly = (pts, c, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); g.globalAlpha = 1; };
 const tickets = (left, over = 0, { x = 1110, y = 190 } = {}) => { for (let i = 0; i < 100; i++) { const live = i >= 100 - left; rect(x + (i % 10) * 76, y + (i / 10 | 0) * 44, 62, 28, live ? P.amb : P.faint, { f: live, lw: 2, a: live ? .9 : .7 }); } for (let i = 0; i < over; i++) rect(x + (i % 10) * 76, y + 480 + (i / 10 | 0) * 44, 62, 28, P.red, { dash: [6, 5] }); };
-const fan = (cx, cy, r, ang, c = P.fg) => { disc(cx, cy, r, c, 1, 0); g.save(); g.translate(cx, cy); g.rotate(ang); g.strokeStyle = c; g.lineWidth = r * .07; for (let i = 0; i < 7; i++) { g.rotate(Math.PI * 2 / 7); g.beginPath(); g.arc(r * .45, 0, r * .42, 3.4, 5.6); g.stroke(); } g.restore(); };
-const pc = (x, y, k, ang, { c = P.fg, j = 0 } = {}) => shift(x + j, y, () => { rect(-150, -230, 300, 460, c); rect(-128, -208, 256, 300, P.faint, { lw: 2 }); fan(0, -60, 92, ang, c); for (let i = 0; i < 3; i++) rect(-128, 116 + i * 34, 256, 22, P.faint, { lw: 2 }); }, k);
-const grass = (t, x, y, w, n, h, c = P.grn, a = 1) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = 3; for (let i = 0; i < n; i++) { const x0 = x + (i + hash(i, 1) * .8) / n * w, k = h * (.45 + .55 * hash(i, 2)), s = Math.sin(t * 1.3 + x0 * .008) * k * .22 + (hash(i, 3) - .5) * k * .3; g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo(x0, y - k * .6, x0 + s, y - k); g.stroke(); } g.globalAlpha = 1; };
 // 话剧专题页。nav：导航栏右偏；post：海报下滑盖住按钮；fly：在 IE 里乱飞
 const page = (t, { nav = 0, post = 0, fly = 0, ok = 0, a = 1 } = {}) => { const x = 1110, y = 130; rect(x, y, 760, 720, P.dim, { a }); line(x, y + 44, x + 760, y + 44, P.dim, 2, a); for (let i = 0; i < 3; i++) disc(x + 24 + i * 24, y + 22, 6, P.faint, a); rect(x + 110, y + 10, 560, 24, P.faint, { lw: 2, a });
   rect(x + 270, y + 570, 220, 80, P.amb, { f: 1, a }); lab('抢 票', x + 380, y + 622, P.bg, { w: 700, al: 'c', a });
   const py = y + 140 + post; rect(x + 40, py, 680, 380, P.bg, { f: 1 }); rect(x + 40, py, 680, 380, post ? P.red : P.fg, { a }); grass(t, x + 50, py + 372, 660, 90, 110, P.grn, a); text('离离原上草', x + 380, py + 180, 76, { w: 900, al: 'c', c: P.grn, a });
   const f = ease(fly), c = nav || fly ? P.red : ok ? P.grn : P.fg; for (let i = 0; i < 5; i++) shift(x + 110 + i * 135 + nav + f * (hash(i, 7) - .4) * 300, y + 92 + f * (hash(i, 8) - .25) * 620, () => rect(-58, -22, 116, 44, c, { a, f: ok ? 1 : 0 }), 1, f * (hash(i, 9) - .5) * 1.8); };
 // 夜里的教学楼，只有活动室还亮着
-const night = (lit = 1, { a = 1, all = 0 } = {}) => { rect(1130, 100, 720, 830, P.dim, { a }); for (let r = 0; r < 9; r++) for (let q = 0; q < 7; q++) { const me = r === 4 && q === 4, y = me ? lit : hash(q, r + 9) < all ? .8 : 0; if (me && lit) for (let k = 5; k > 0; k--) rect(1168 + q * 96 - k * 11, 132 + r * 88 - k * 11, 62 + k * 22, 50 + k * 22, P.amb, { f: 1, a: .05 * lit, r: 14 }); rect(1168 + q * 96, 132 + r * 88, 62, 50, y ? P.amb : P.faint, { f: y > 0, a: y ? y : a * .8, lw: 2 }); } };
 // 活动室平面图：名字到正文点名时才出现
-const SEATS = { 陈骁: [61, 6.4], 孙浩: [70, 6.4], 学长: [79, 6.4], 林微: [84, 10], 周序: [61, 16.6], 大一: [77, 16.6] };
-const room = (t, hot = [], move = {}, { chair } = {}) => { const tag = { 孙浩: t < T('p16.1', '孙浩') ? '大二' : '孙浩', 林微: t < T('p49.0', '林微') ? '美工' : '林微', 学长: '大二', 大一: '大一 ×3' }; box(54, 2, 40, 22, '先锋网活动室'); for (let r = 6; r < 14; r++) tui(93, r, '║', { c: P.ice }); tui(60, 3.2, '▔'.repeat(22), { c: P.fg }); wipe(56, 23, 7, 1); tui(56, 23, '╴     ╶', {});
-  rect(60 * CW, 8.3 * CH, 23 * CW, 7.6 * CH, P.faint); for (const c of [84, 88]) rect(c * CW, 19 * CH, 58, 120, P.dim, { lw: 2 }); if (chair) rect(61 * CW, 16.5 * CH, 130, 44, P.amb, { dash: 1, a: .5 + .5 * Math.sin(t * 6) });
-  for (const n in SEATS) { if (n === '周序' && !move[n] && t < T('p13.0', '坐下')) continue; const [c, r] = move[n] ?? SEATS[n], y = hot.includes(n); tui(c, r, (y ? '■ ' : '□ ') + (tag[n] ?? n), { c: y ? P.amb : P.dim, w: y ? 700 : 400 }); } };
 const chat = (t, { n = 0, roll = 0, hot } = {}) => { const s = phone('old', 1500, 520, 4.9, { scr: 'rgba(176,182,184,.3)' }); inside(s, (w, h) => { for (let i = 0; i < 12; i++) { const y = 80 + i * 92 - (roll * 92) % 92, q = i + Math.floor(roll); if (!roll && i >= n) break; rect(16, y, 90 + hash(q, 41) * 150, 62, P.fg, { lw: 2, r: 12 }); lab('▬'.repeat(2 + hash(q, 41) * 6 | 0), 32, y + 42, P.dim); } if (hot) { rect(12, 150, w - 24, 210, P.amb, { f: 1, a: .9, r: 14 }); lab('@全体成员', 30, 200, P.bg, { w: 700 }); for (let i = 0; i < 3; i++) lab('▬'.repeat([10, 11, 7][i]), 30, 248 + i * 40, P.bg); } g.fillStyle = '#35506e'; g.fillRect(0, 0, w, 54); lab('网络部 2013', 14, 40, P.fg, { w: 700 }); }); return s; };
-const LOGS = ['"GET /1-2-9/ HTTP/1.1" 200', '"GET /lily/ HTTP/1.1" 200', '"GET /poster.jpg" 200', '"GET /css/main.css" 304', '"GET /grab.php" 200'], ERRS = ['HTTP 500  /grab.php', 'connect() timed out', 'HTTP 500  /grab.php', '(110) Connection timed out', 'HTTP 500  /lily.php'];
-const logs = (t, { err, v = 5, c0 = 54, w = 41, n = 23, a = 1 } = {}) => { const k = Math.floor(t * v); for (let r = 0; r < n; r++) { const h = k + r, s = err ? ERRS[hash(h, 3) * 5 | 0] : `10.16.${hash(h, 1) * 30 | 0}.${hash(h, 2) * 250 | 0} ` + LOGS[hash(h, 3) * 5 | 0]; tui(c0, 1 + r, s.slice(0, w), { c: err ? P.red : P.dim, a: a * (.45 + .55 * r / n) }); } };
 
 // 开场：一百张票，卖到了负数
 const count = t => t < .7 ? 100 : t < 2.6 ? Math.round(100 * (1 - (t - .7) / 1.9)) : t < 3.05 ? 0 : -Math.round(14 * clamp((t - 3.05) / .7));
 for (let i = 0; i < 24; i++) EV.push({ t: .7 + i * .08, k: 'key', g: .5 }); EV.push({ t: 3.75, k: 'hit' });
 scene(0, T('p00') - .05, t => { const n = count(t); text(String(n).replace('-', '−'), 960, 670, 420, { w: 700, mono: 1, al: 'c', c: n < 0 ? P.red : n ? P.fg : P.dim }); });
 at('p00', '', t => { put(t, 'p00', [['第四章', 60], ['先锋网的', 190], ['夜灯', 420, { c: P.amb }]]); });
+
+const room = (t, hot, move, o) => clubroom(t, hot, move, { tag: { 孙浩: t < T('p16.1', '孙浩') ? '大二' : '孙浩', 林微: t < T('p49.0', '林微') ? '美工' : '林微', 学长: '大二', 大一: '大一 ×3' }, hide: t < T('p13.0', '坐下') ? ['周序'] : [], ...o }), wb = (note = 1) => whiteboard(note), axis4 = years;
 
 // ---- 雪后的校园 ----
 at('p01.0', '', t => { foot(DAY('南湖校区')); put(t, 'p01.0', [['暴雪过后', 130, { w: 700 }], ['第三天', 420]]); });
@@ -87,7 +74,6 @@ at('p10.1', '缠绕', t => { foot(DOOR); vine((t - T('p10.1', '网线')) / 3); p
 at('p10.1', '墙角', t => { foot(DOOR); pc(1300, 520, 1.12, t * 9, { j: jit(t, 2.6) }); pc(1670, 520, 1.12, t * 7.5 + 1, { j: jit(t + 3, 2.6) }); put(t, 'p10.1', [['墙角两台', 84], ['拆掉了侧板的', 104, { w: 700 }], ['组装机', 250], ['正嗡嗡作响', 110]], N8); });
 at('p10.1', '充当', t => { foot(DOOR); pc(1300, 520, 1.12, t * 9, { j: jit(t, 2.6), c: P.amb }); pc(1670, 520, 1.12, t * 7.5 + 1, { j: jit(t + 3, 2.6), c: P.amb }); put(t, 'p10.1', [['充当着部里的', 92], ['本地', 230], ['测试机', 230]], N8); });
 // 白板：全章唯一的白底。角落那行红字一直都在
-const wb = (note = 1) => { Object.assign(P, PAPER); P.bg = '#eceeec'; g.fillStyle = P.bg; g.fillRect(0, 0, W, H); rect(12, 12, W - 24, H - 24, '#b4b9b7', { lw: 14 }); if (note) shift(1190, 1010, () => lab('Apache 再崩，老子明天就去三好街贴膜。', 0, 0, P.red, { w: 700, a: .8 }), .9, -.025); };
 at('p10.1', '白板', (t, u) => { wb(0); [[1100, 110, 250, 250], [1480, 80, 330, 200], [1120, 520, 300, 320], [1540, 430, 280, 230], [1530, 760, 300, 160]].forEach(([x, y, w, h], i) => { if (u < i * .4) return; rect(x, y, w, h, P.fg, { lw: 4 }); line(x, y + 46, x + w, y + 46, P.fg, 4); for (let r = 0; r < (h - 70) / 34; r++) line(x + 18, y + 74 + r * 34, x + 18 + (w - 50) * (.4 + .6 * hash(i, r)), y + 74 + r * 34, P.dim, 5); }); if (u > 2) [[1350, 220, 1480, 170], [1270, 360, 1270, 520], [1420, 640, 1540, 540], [1680, 660, 1680, 760], [1650, 280, 1670, 430]].forEach(q => line(...q, P.blue, 4)); put(t, 'p10.1', [['白板上密密麻麻画着', 78], ['数据库表结构', 128, { w: 900 }], ['和路由草图', 150]], N8); });
 at('p10.1', '最角落', t => { wb(0); put(t, 'p10.1', [['最角落里有人用红笔写着一行', 84], ['歪歪扭扭的大字', 190]]); });
 at('p10.1', '“Apache', t => { wb(0); [['Apache 再崩，', 200, 330, -.035, 190], ['老子明天就去', 210, 600, .022, 190], ['三好街贴膜。', 230, 880, -.03, 170]].forEach(([s, z, y, r, x]) => shift(x, y, () => say(t, 'p10.1', s, 0, 0, z, { w: 900, c: P.red }), 1, r)); });

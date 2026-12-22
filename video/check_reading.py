@@ -3,6 +3,7 @@
 import argparse, asyncio, hashlib, json, pathlib, re, subprocess, sys
 import edge_tts
 import numpy as np
+import locks
 sys.stdout.reconfigure(encoding='utf-8')
 ap = argparse.ArgumentParser(); ap.add_argument('char'); ap.add_argument('good'); ap.add_argument('wrong'); ap.add_argument('scenes', nargs='+')
 ap.add_argument('--skip', default=''); ap.add_argument('--only', default='', help='只查这些词里的该字，逗号分隔'); ap.add_argument('--voice', default='zh-CN-YunjianNeural'); ap.add_argument('--rate', default='-4%')
@@ -60,4 +61,5 @@ async def main():
     for sc, t, i, ctx, a, b in await asyncio.gather(*jobs):
         v = '念对' if a < b * .97 else '念错' if b < a * .97 else '拿不准'
         print(f'{v} {sc} {int(t // 60)}:{int(t % 60):02d} {i:6s} {ctx}   {A.good} {a:.2f} / {A.wrong} {b:.2f}')
+queue = locks.hold(locks.TTS, '配音接口')
 asyncio.run(asyncio.wait_for(main(), 115))
