@@ -10,8 +10,11 @@ SAY = [('Ctrl+C', 'Control C'), ('VC++ 6.0', 'VC 加加 6.0'), ('（谭浩强 �
        ('摘下耳机长舒', '摘下耳机，长舒')]                                # 不断开会念成「机长」
 split = lambda p: [s for s in re.findall(r'.+?(?:[。！？]+[”）]*|$)', p) if s.strip()]
 
+sys.path.insert(0, str(here.parent)); from narration import hang
 sample = json.loads((here.parent / 'ch01-delete/script.json').read_text('utf-8'))
-for l in sample: l.pop('say', None)                                     # say 是给本机语音用的读音
+for l in sample:
+    l.pop('say', None)                                                  # say 是给本机语音用的读音
+    if hang(l['text']) != l['text']: l['edge'] = hang(l['text'])
 sample[-1]['post'] = .6
 a, b = at('光标微闪'), at('像潮水缓缓退去后'); cv0, cv1 = at('周序从头到尾') - 9, at('周序从头到尾')
 assert P[cv0] == '周序', P[cv0]
@@ -36,6 +39,7 @@ while i < len(P):
             else:
                 e = s
                 for x, y in SAY: e = e.replace(x, y)
+                e = hang(e)
                 if e != s: l['edge'] = e
             out.append(l)
     i += 1

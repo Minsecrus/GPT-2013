@@ -1,7 +1,7 @@
 // 动态排版 + TUI 的公用工具。所有绘制只依赖时间 t，任意一帧都能单独渲染。
 const W = 1920, H = 1080, S = +(new URLSearchParams(location.search).get('s') || 1);
 const C = document.getElementById('c'); C.width = W * S; C.height = H * S;
-const g = C.getContext('2d', { alpha: false });
+const g = C.getContext('2d', { alpha: false, willReadFrequently: S < 1 });
 const P = { bg: '#0a0a0b', fg: '#ece7db', dim: '#9a958a', faint: '#57544d', red: '#e2483a', amb: '#e3a24f' };
 const DARK = { ...P }, PAPER = { ...P, bg: '#efebe1', fg: '#121211', dim: '#6d685f', faint: '#bdb7aa' };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -71,5 +71,7 @@ window.check = step => { const bad = new Map(), ft = g.fillText.bind(g); let box
   const lost = [], quick = [], skip = window.BY_HAND ?? /^$/;                   // 漏上画面的字、停留不到 0.4 秒的字
   for (const l of TL.lines) if (!skip.test(l.id)) { let m = '', q = ''; [...l.text].forEach((ch, i) => { if (!/[A-Za-z0-9\u3007\u4e00-\u9fff]/.test(ch)) return; const v = SEEN[l.id]?.[i]; if (!v) m += ch; else if (v[1] - v[0] < .3) q += ch; }); if (m) lost.push(l.id + ' ' + m); if (q) quick.push(l.id + ' ' + q); }
   SEEN = null; g.fillText = ft; return { frames: n, lost, quick, twice: [...TWICE], bad: [...bad].map(([k, v]) => `${k} ${v[0].toFixed(2)}–${v[1].toFixed(2)}`) }; };
+// 一段画面的指纹：render.mjs 用小尺寸逐帧算，指纹没变的块不重渲
+window.fingerprint = (a, z, fps) => { let h = 0x811c9dc5, q = 0x1b873593; for (let f = a; f < z; f++) { renderAt(f / fps); const d = new Uint32Array(g.getImageData(0, 0, C.width, C.height).data.buffer); for (let i = 0; i < d.length; i++) { h = Math.imul(h ^ d[i], 0x01000193); q = Math.imul(q + d[i] | 0, 0x85ebca6b) ^ (q >>> 13); } } return (h >>> 0).toString(16).padStart(8, '0') + (q >>> 0).toString(16).padStart(8, '0'); };
 window.renderAt = t => { Object.assign(P, DARK); g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; g.fillStyle = P.bg; g.fillRect(0, 0, W, H);
   for (const s of scenes) if (t >= s.a && t < s.b) { g.save(); s.f(t); g.restore(); } return 1; };

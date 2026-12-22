@@ -1,4 +1,5 @@
-# 把逐句配音拼成一条音轨，并输出逐词时间轴。用法：python timeline.py <场景目录>
+# 把逐句配音拼成一条音轨，并输出逐词时间轴。用法：python timeline.py <场景目录> [--lock]
+# --lock：只改读音时用，其余句子保持原来的开始时间，画面就只需重渲改过的那几块
 # 输出 out/<场景>/timeline.js 与 voice.wav；silent 的句子不出声，只占时间
 import json, sys, wave, difflib, pathlib
 import numpy as np
@@ -23,23 +24,29 @@ def index_map(say, text):                                  # 读音替换后的�
             m[a] = min(b0 + (a - a0), max(b1 - 1, b0)) if op != 'delete' else b0
     return m
 
-t, lines, parts = 0.0, [], []
+old = json.loads((out / 'timeline.js').read_text('utf-8')[len('window.TL='):]) if '--lock' in sys.argv else {'lines': [], 'dur': 0}
+keep, was = {l['id']: l['t0'] for l in old['lines']}, {l['id']: l for l in old['lines']}
+def same(a, b): return a and a['text'] == b['text'] and len(a['words']) == len(b['words']) and all(p['a'] == q['a'] and abs(p['t'] - q['t']) < .003 for p, q in zip(a['words'], b['words'])) and abs(a['t1'] - b['t1']) < .003
+t, end, lines, parts = 0.0, -1.0, [], []
 for l in script:
     t += l.get('pre', 0)
+    if keep.get(l['id'], -1) >= end + .1: t = keep[l['id']]
     if 'silent' in l:
         lines.append({'id': l['id'], 'text': l['text'], 't0': round(t, 3), 't1': round(t + l['silent'], 3), 'words': [{'a': 0, 't': round(t, 3)}]})
-        t += l['silent'] + l['post']; continue
+        end = t + l['silent']; t = end + l['post']; continue
     x = load(vo / f"{l['id']}.wav"); d = len(x) / SR
     m = index_map(cues[l['id']]['say'], l['text'])
     words = [{'a': m.get(c['s'], 0), 't': round(t + c['t'], 3)} for c in cues[l['id']]['cues']]
     lines.append({'id': l['id'], 'text': l['text'], 't0': round(t, 3), 't1': round(t + d, 3), 'words': words})
-    parts.append((t, x)); t += d + l['post']
+    parts.append((t, x)); end = t + d; t = end + l['post']
+if old['dur'] >= end + .1: t = old['dur']
 track = np.zeros(int(t * SR) + 1)
 for s, x in parts:
     i = int(s * SR); track[i:i + len(x)] += x[:len(track) - i]
 track *= 0.8 / np.abs(track).max()
 with wave.open(str(out / 'voice.wav'), 'wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((track * 32767).astype('<i2').tobytes())
+lines = [was[l['id']] if same(was.get(l['id']), l) else l for l in lines]          # 只差取整误差的句子沿用旧值，画面指纹才不变
 (out / 'timeline.js').write_text('window.TL=' + json.dumps({'dur': round(t, 3), 'lines': lines}, ensure_ascii=False), 'utf-8')
 sys.stdout.reconfigure(encoding='utf-8')
 print('total', round(t, 1), 's')

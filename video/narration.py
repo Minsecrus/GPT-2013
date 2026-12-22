@@ -7,6 +7,11 @@ split = lambda p: [s for s in re.findall(r'.+?(?:[。！？]+[”）]*|$)', p) i
 norm = lambda s: re.sub(r'\s', '', s)
 units = lambda s: len(re.findall(r'[\u3007\u4e00-\u9fff]', s)) + 2 * len(re.findall(r'[A-Za-z]+|\d+(?:\.\d+)?', s))
 
+# 配音常念错的多音字：换成只有一个读音的同音字交给它，画面仍用原文
+# 行（一行、那行、行锁）念 háng；重新念 chóng；倔强念 jué jiàng
+HANG = re.compile(r'(?<=[一几两])行行|(?<=[〇一二三四五六七八九十百千万两几那这每整逐首余来多0-9])行(?![人驶动走程李云为])|行(?=[字号锁距业列间情])|(?<=命令)行|(?<=缓存)行|(?<=[银建])行')
+hang = lambda s: HANG.sub(lambda m: '航' * len(m[0]), s).replace('重新', '虫新').replace('倔强', '决酱')
+
 def build(num, say=(), cut={}, mute={}, post={}, pre={}):
     """say 改读 [(原文, 念法)]；cut 拆句 {段首: [(文本, 静默秒数或 None)]}；mute 只上画面 {段首: 秒}；post/pre 段后段前停顿"""
     P = [c for p in (root.parent / f'chapters/{num}.md').read_text('utf-8').split('\n') if (c := clean(p))]
@@ -27,6 +32,7 @@ def build(num, say=(), cut={}, mute={}, post={}, pre={}):
                 e = s
                 for a, b in say:
                     if a in e: used.add(a); e = e.replace(a, b)
+                e = hang(e)
                 if e != s: l['edge'] = e
             out.append(l)
     assert norm(''.join(P)) == norm(''.join(l['text'] for l in out)), '朗读稿与正文不一致'

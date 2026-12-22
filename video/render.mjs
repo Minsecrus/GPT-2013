@@ -1,4 +1,4 @@
-// 逐帧渲染：node render.mjs <场景目录> [--workers 5] [--fps 30] [--from s --to s] [--stills 1,2.5,...]
+// 逐帧渲染：node render.mjs <场景目录> [--workers 5] [--fps 30] [--stills 1,2.5,...]  只重渲画面有变化的 10 秒块
 // 页面需提供 window.ready (Promise) 与 window.renderAt(t)，并画在 <canvas id="c"> 上
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -15,7 +15,7 @@ const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const url = pathToFileURL(path.join(root, scene, 'index.html')).href + '?s=' + opt('scale', 1);  // --scale 2 即 4K
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function open() {
+async function open(scale) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gpt2013-render-'));
   const p = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run',
     '--allow-file-access-from-files', '--force-device-scale-factor=1', '--window-size=1920,1080', 'about:blank'], { stdio: 'ignore' });
@@ -34,7 +34,7 @@ async function open() {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
     return r.result.value;
   };
-  await send('Page.navigate', { url });
+  await send('Page.navigate', { url: scale ? url.replace(/s=[^&]*$/, 's=' + scale) : url });
   for (let i = 0; !(await run('typeof window.renderAt==="function"').catch(() => false)); i++) {
     if (i > 100) throw new Error('页面没有加载出 renderAt'); await sleep(100);
   }
@@ -61,22 +61,21 @@ if (process.argv.includes('--events')) {
     try { for (let i = w; i < ts.length; i += n) fs.writeFileSync(path.join(dir, `${ts[i].toFixed(2).padStart(6, '0')}.png`), await shot(b, ts[i], 'png', 1)); }
     finally { await b.close(); } }));
 } else {
-  const only = opt('only', '') && opt('only', '').split(',').map(Number);   // 只重渲指定分段，其余沿用上次全片渲染的（workers 必须相同）
-  const probe = await open(), dur = await probe.run('TL.dur'); await probe.close();
-  const f0 = Math.round(+opt('from', 0) * fps), f1 = Math.round(Math.min(+opt('to', dur), dur) * fps), segs = [];
-  await Promise.all([...Array(workers).keys()].map(async w => {
-    const a = f0 + Math.floor((f1 - f0) * w / workers), z = f0 + Math.floor((f1 - f0) * (w + 1) / workers);
-    const file = segs[w] = path.join(out, `seg${w}.mp4`); if (only && !only.includes(w)) return; const b = await open();
-    const e = ff(['-f', 'image2pipe', '-c:v', 'mjpeg', '-r', fps, '-i', '-', '-c:v', 'libx264', '-threads', '2', '-preset', 'medium',
-      '-crf', '16', '-pix_fmt', 'yuv420p', '-r', fps, file]), end = done(e);
-    try { for (let f = a; f < z; f++) if (!e.stdin.write(await shot(b, f / fps, 'jpeg', .96))) await once(e.stdin, 'drain'); }
-    finally { e.stdin.end(); await b.close(); }
-    await end;
-  }));
-  fs.writeFileSync(path.join(out, 'segs.txt'), segs.map(s => `file '${s.replaceAll('\\', '/')}'`).join('\n'));
+  const probe = await open(), total = Math.round(await probe.run('TL.dur') * fps); await probe.close();
+  const size = 10 * fps, n = Math.ceil(total / size), dir = path.join(out, 'chunks'); fs.mkdirSync(dir, { recursive: true });
+  const pool = async (list, scale, job) => { const q = [...list]; await Promise.all(Array.from({ length: Math.min(workers, q.length) }, async () => { const b = await open(scale); try { while (q.length) await job(b, q.shift()); } finally { await b.close(); } })); };
+  const span = c => [c * size, Math.min(total, (c + 1) * size)], all = [...Array(n).keys()], name = [];
+  await pool(all, .5, async (b, c) => { const [a, z] = span(c); name[c] = path.join(dir, `${await b.run(`fingerprint(${a},${z},${fps})`)}-${opt('scale', 1)}x${fps}-${z - a}.mp4`); });
+  const need = all.filter(c => !fs.existsSync(name[c]) && name.indexOf(name[c]) === c); console.log(`共 ${n} 块，重渲 ${need.length} 块`);
+  await pool(need, undefined, async (b, c) => { const [a, z] = span(c), tmp = name[c].replace('.mp4', '.part.mp4');
+    const e = ff(['-f', 'image2pipe', '-c:v', 'mjpeg', '-r', fps, '-i', '-', '-c:v', 'libx264', '-threads', '2', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', fps, tmp]), end = done(e);
+    try { for (let f = a; f < z; f++) if (!e.stdin.write(await shot(b, f / fps, 'jpeg', .96))) await once(e.stdin, 'drain'); } finally { e.stdin.end(); }
+    await end; fs.renameSync(tmp, name[c]); });
+  fs.writeFileSync(path.join(out, 'segs.txt'), name.map(s => `file '${s.replaceAll('\\', '/')}'`).join('\n'));
   const mix = path.join(out, 'mix.wav'), wav = fs.existsSync(mix) ? mix : path.join(out, 'voice.wav');
-  await done(ff(['-f', 'concat', '-safe', '0', '-i', path.join(out, 'segs.txt'), '-ss', f0 / fps, '-t', (f1 - f0) / fps, '-i', wav,
+  await done(ff(['-f', 'concat', '-safe', '0', '-i', path.join(out, 'segs.txt'), '-i', wav, '-map', '0:v', '-map', '1:a',
     '-c:v', 'copy', '-af', 'volume=5dB,aresample=192000,alimiter=limit=0.76:level=false,aresample=48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', path.join(out, scene + '.mp4')]));
-  console.log('frames', f1 - f0);
+  for (const f of fs.readdirSync(dir)) if (!name.includes(path.join(dir, f))) fs.rmSync(path.join(dir, f));
+  console.log('frames', total);
 }
 console.log('took', ((Date.now() - began) / 1000).toFixed(1), 's');
