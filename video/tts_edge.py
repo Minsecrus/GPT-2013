@@ -7,14 +7,14 @@ sys.stdout.reconfigure(encoding='utf-8')
 ap = argparse.ArgumentParser(); ap.add_argument('scene'); ap.add_argument('--voice', default='zh-CN-YunjianNeural'); ap.add_argument('--rate', default='-4%')
 A = ap.parse_args(); here = pathlib.Path(__file__).resolve().parent
 vo, cache = here / 'out' / A.scene / 'voice', here / 'out/tts-cache'; vo.mkdir(parents=True, exist_ok=True); cache.mkdir(parents=True, exist_ok=True)
-lines = [l for l in json.loads((here / A.scene / 'script.json').read_text('utf-8')) if 'silent' not in l]; gate = asyncio.Semaphore(10)
+lines = [l for l in json.loads((here / A.scene / 'script.json').read_text('utf-8')) if 'silent' not in l]; gate = asyncio.Semaphore(6)
 
 async def one(l):
     say = l.get('edge', l['text']); key = hashlib.sha1(f'{A.voice}|{A.rate}|{say}'.encode()).hexdigest()[:16]
     mp3, meta = cache / f'{key}.mp3', cache / f'{key}.json'; hit = mp3.exists() and meta.exists()
     if not hit:
         async with gate:
-            for k in range(3):
+            for k in range(5):
                 try:
                     audio, words = b'', []
                     async for c in edge_tts.Communicate(say, A.voice, rate=A.rate, boundary='WordBoundary').stream():
@@ -23,8 +23,8 @@ async def one(l):
                     if not audio or not words: raise RuntimeError('返回为空')
                     break
                 except Exception:
-                    if k == 2: raise
-                    await asyncio.sleep(1 + k)
+                    if k == 4: raise
+                    await asyncio.sleep(2 ** k)
         mp3.write_bytes(audio); meta.write_text(json.dumps(words, ensure_ascii=False), 'utf-8')
     cues, at, miss = [], 0, []
     for t, w in json.loads(meta.read_text('utf-8')):

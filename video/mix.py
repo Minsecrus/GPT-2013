@@ -27,10 +27,13 @@ def wind(d):                                  # 持续的风声，d 秒，首尾
     n = int(d * SR); t = np.arange(n) / SR; F = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1 / SR)
     x = np.fft.irfft(F * (f / (f + 90)) / (1 + (f / 420) ** 2), n); x /= np.abs(x).max()
     return x * (.55 + .3 * np.sin(2 * np.pi * t / 9.3) + .15 * np.sin(2 * np.pi * t / 3.7 + 1)) * np.minimum(1, t / 4) * np.minimum(1, (d - t) / 4)
+def whir(d, v):                               # 机箱风扇：d 秒，v 越大转得越尖
+    n = int(d * SR); t = np.arange(n) / SR; ph = 2 * np.pi * np.cumsum(170 + 640 * v * (1 - np.exp(-t * 1.6)) + 9 * np.sin(2 * np.pi * 5.3 * t)) / SR
+    x = np.convolve(rng.standard_normal(n), np.ones(7) / 7, 'same'); return (.5 * np.sin(ph) + .3 * np.sin(2.01 * ph) + .16 * np.sin(3.02 * ph) + .5 * x) * np.minimum(1, t / .5) * np.minimum(1, (d - t) / .8)
 K = {'shutter': lambda: shutter(.22), 'crunch': lambda: crunch(.20), 'buzz': lambda: buzz(.10), 'beep': lambda: beep(.10), 'chalk': lambda: chalk(.30), 'bell': lambda: bell(.035), 'tick': lambda: tick(.22), 'win': lambda: win(.07), 'hit2': lambda: hit(.16), 'key': lambda: key(.16), 'del': lambda: key(.22), 'hit': lambda: hit(.5), 'out': lambda: fade(.07)}
 ev = json.loads((out / 'events.json').read_text('utf-8'))
 for e in ev:
-    x = (wind(e['d']) if e['k'] == 'wind' else K[e['k']]()) * e.get('g', 1); i = max(0, int(e['t'] * SR)); fx[i:i + len(x)] += x
+    x = (wind(e['d']) if e['k'] == 'wind' else whir(e['d'], e['v']) if e['k'] == 'whir' else K[e['k']]()) * e.get('g', 1); i = max(0, int(e['t'] * SR)); fx[i:i + len(x)] += x
 t = np.arange(n) / SR
 bed = .020 * (np.sin(2 * np.pi * 55 * t) + .6 * np.sin(2 * np.pi * 82.5 * t + .6 * np.sin(.31 * t))) * (.75 + .25 * np.sin(2 * np.pi * t / 17))
 gate = np.ones(n)                             # 低音在每次重击前和连续删除时让位，留出真正的安静

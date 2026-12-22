@@ -4,20 +4,6 @@ Object.assign(DARK, { grn: '#7fa583', blue: '#7db0e8', gold: '#d8b45c', pink: '#
 const on = (d, p) => `2013-11-${d}  沈阳 · ${p}`;
 window.CHAP = '第三章'; window.PLACE = on('23 10:00', '一舍四楼');
 
-// ---- 实物 ----
-const PH = { old: { w: 69, h: 137, sw: 58.5, sh: 104, top: 14, r: 9 }, neo: { w: 75.6, h: 160, sw: 73, sh: 157.4, top: 1.3, r: 10 }, mi2s: { w: 62, h: 126, sw: 53.5, sh: 95, top: 14, r: 5 }, s4: { w: 70, h: 137, sw: 62, sh: 110.7, top: 12, r: 14 } };
-const phone = (kind, cx, cy, k, { a = 1, c, scr, dash } = {}) => { const p = PH[kind], x = cx - p.w * k / 2, y = cy - p.h * k / 2, s = { x: cx - p.sw * k / 2, y: y + p.top * k, w: p.sw * k, h: p.sh * k, r: kind === 'neo' ? 9 * k : 0 };
-  g.save(); g.globalAlpha = a; g.lineWidth = 3; g.strokeStyle = c ?? (kind === 'neo' ? P.ice : P.amb); g.fillStyle = P.bg; if (dash) g.setLineDash([9, 9]); g.beginPath(); g.roundRect(x, y, p.w * k, p.h * k, p.r * k); g.fill(); g.stroke(); g.setLineDash([]);
-  if (scr) { g.fillStyle = scr; g.beginPath(); g.roundRect(s.x, s.y, s.w, s.h, s.r); g.fill(); } if (kind !== 'neo') { g.lineWidth = 1.5; g.strokeStyle = P.dim; g.strokeRect(s.x, s.y, s.w, s.h); }
-  if (kind === 'old') { g.textAlign = 'center'; g.fillStyle = P.red; g.font = `700 ${Math.min(38, 7.5 * k)}px CM, NS`; ['≡', '⌂', '‹'].forEach((ch, i) => g.fillText(ch, cx + (i - 1) * 18 * k, s.y + s.h + 13 * k)); }
-  g.restore(); return s; };
-const inside = (s, f) => { g.save(); g.beginPath(); g.roundRect(s.x, s.y, s.w, s.h, s.r ?? 0); g.clip(); g.translate(s.x, s.y); f(s.w, s.h); g.restore(); };
-const mouse = (cx, cy, k = 1, { c = P.fg, dash, a = 1, slots = 0, load = 0 } = {}) => { g.save(); g.translate(cx, cy); g.scale(k, k); g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = 3 / k; if (dash) g.setLineDash([9, 9]); g.beginPath(); g.roundRect(-90, -160, 180, 320, [88, 88, 84, 84]); g.stroke(); g.beginPath(); g.moveTo(0, -160); g.lineTo(0, -20); g.moveTo(-90, -20); g.lineTo(90, -20); g.stroke(); g.strokeRect(-9, -112, 18, 46); g.setLineDash([]);
-  for (let i = 0; i < slots; i++) { const x = -58 + (i % 3) * 42, y = 14 + (i / 3 | 0) * 44; g.strokeStyle = P.dim; g.strokeRect(x, y, 32, 32); if (i < load) { g.fillStyle = P.fg; g.fillRect(x + 4, y + 4, 24, 24); } } g.restore(); };
-const line = (x0, y0, x1, y1, c, w = 3, a = 1) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.globalAlpha = 1; };
-const disc = (x, y, r, c, a = 1, fill = 1) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 7); if (fill) { g.fillStyle = c; g.fill(); } else { g.strokeStyle = c; g.lineWidth = 3; g.stroke(); } g.globalAlpha = 1; };
-const zip = (k, m = 73, n = 19) => { for (let r = 0; r < n; r++) { const o = Math.max(0, n - 3 - k * n - r) * .8; o > .3 ? (tui(m - o, 3 + r, '╲', {}), tui(m + 1 + o, 3 + r, '╱', {})) : tui(m, 3 + r, '╪', { c: P.fg }); } };
-const puff = (u, x, y, { n = 26, dx = 38, dy = 5, sp = 14, v = .26, a = 1 } = {}) => { for (let i = 0; i < n; i++) { const k = (hash(i) + u * v) % 1; tui(x + k * dx, y - k * dy + (hash(i, 2) - .5) * k * sp, ['( )', '(  )', 'o', '°'][hash(i, 3) * 4 | 0], { c: P.fg, a: .85 * (1 - k) * a }); } };
 const G512 = (x, y, w, n, { c = P.ice, extra = 0, a = 1 } = {}) => { const s = w / 16; for (let i = 0; i < 512; i++) { g.globalAlpha = a * (i < n ? .75 : .16); g.fillStyle = i < n ? c : P.dim; if (i === n && extra) { g.globalAlpha = 1; g.fillStyle = P.amb; } g.fillRect(x + (i % 16) * s + 1.5, y + (i / 16 | 0) * s + 1.5, s - 3, s - 3); } g.globalAlpha = 1; };
 
 // 开场：同一个名字，隔着十三年
