@@ -6,7 +6,8 @@ paras = [p for p in (root / 'chapters/1.md').read_text('utf-8').split('\n') if p
 clean = lambda p: re.sub(r'^(#+|>\s*\*|>|\*)\s*', '', p.strip().strip('`')).replace('`', '').strip()
 P = [clean(p) for p in paras]
 at = lambda s: next(i for i, p in enumerate(P) if p.startswith(s))      # 按开头定位段落，不写死序号
-SAY = [('Ctrl+C', 'Control C'), ('VC++ 6.0', 'VC 加加 6.0'), ('（谭浩强 著）', ''), ('~/archive/', 'archive'), ('S3', 'S 三')]
+SAY = [('Ctrl+C', 'Control C'), ('VC++ 6.0', 'VC 加加 6.0'), ('（谭浩强 著）', ''), ('~/archive/', 'archive'), ('S3', 'S 三'),
+       ('摘下耳机长舒', '摘下耳机，长舒')]                                # 不断开会念成「机长」
 split = lambda p: [s for s in re.findall(r'.+?(?:[。！？]+[”）]*|$)', p) if s.strip()]
 
 sample = json.loads((here.parent / 'ch01-delete/script.json').read_text('utf-8'))

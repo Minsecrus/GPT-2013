@@ -13,10 +13,24 @@ def tick(g):                                  # 暖气片：短促的金属声
     t = tm(.35); return g * sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((1870, .5, 38), (2950, .35, 52), (640, .6, 30)))
 def win(g):                                   # 胜利音效：三个上行的短音
     t = tm(1.2); return g * sum(np.where(t > o, np.sin(2 * np.pi * f * (t - o)) * np.exp(-np.maximum(t - o, 0) * 5), 0) for f, o in ((392, 0), (523, .14), (659, .28)))
-K = {'tick': lambda: tick(.22), 'win': lambda: win(.07), 'hit2': lambda: hit(.16), 'key': lambda: key(.16), 'del': lambda: key(.22), 'hit': lambda: hit(.5), 'out': lambda: fade(.07)}
+def buzz(g):                                  # 手机震动：低频方波，两短一长
+    t = tm(1.0); on = ((t < .22) | ((t > .32) & (t < .54)) | (t > .64)).astype(float); on = np.convolve(on, np.ones(480) / 480, 'same')
+    return g * on * np.tanh(3 * np.sin(2 * np.pi * 148 * t)) * (.8 + .2 * np.sin(2 * np.pi * 23 * t))
+def beep(g): t = tm(.16); return g * np.sin(2 * np.pi * 1950 * t) * np.minimum(1, np.minimum(t, .16 - t) / .006)
+def chalk(g): t = tm(.09); return g * (rng.standard_normal(len(t)) * np.exp(-t * 190) * .4 + np.sin(2 * np.pi * 1150 * t) * np.exp(-t * 95) * .6)
+def bell(g): t = tm(.9); return g * sum(np.where(t > o, np.sin(2 * np.pi * f * (t - o)) * np.exp(-np.maximum(t - o, 0) * 7), 0) for o in (0, .13) for f in (2630, 3950))
+def shutter(g): t = tm(.22); return g * sum(np.where(t > o, (rng.standard_normal(len(t)) * .6 + np.sin(2 * np.pi * 2300 * t)) * np.exp(-np.maximum(t - o, 0) * 230), 0) for o in (0, .085))
+def crunch(g):                                # 踩雪：成簇的细碎噪声
+    t = tm(.28); x = rng.standard_normal(len(t)); x = x - np.convolve(x, np.ones(14) / 14, 'same'); x *= np.repeat(rng.random(len(t) // 90 + 1) > .4, 90)[:len(t)]
+    return g * x * (np.exp(-((t - .07) / .045) ** 2) + .7 * np.exp(-((t - .18) / .04) ** 2))
+def wind(d):                                  # 持续的风声，d 秒，首尾淡入淡出
+    n = int(d * SR); t = np.arange(n) / SR; F = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1 / SR)
+    x = np.fft.irfft(F * (f / (f + 90)) / (1 + (f / 420) ** 2), n); x /= np.abs(x).max()
+    return x * (.55 + .3 * np.sin(2 * np.pi * t / 9.3) + .15 * np.sin(2 * np.pi * t / 3.7 + 1)) * np.minimum(1, t / 4) * np.minimum(1, (d - t) / 4)
+K = {'shutter': lambda: shutter(.22), 'crunch': lambda: crunch(.20), 'buzz': lambda: buzz(.10), 'beep': lambda: beep(.10), 'chalk': lambda: chalk(.30), 'bell': lambda: bell(.035), 'tick': lambda: tick(.22), 'win': lambda: win(.07), 'hit2': lambda: hit(.16), 'key': lambda: key(.16), 'del': lambda: key(.22), 'hit': lambda: hit(.5), 'out': lambda: fade(.07)}
 ev = json.loads((out / 'events.json').read_text('utf-8'))
 for e in ev:
-    x = K[e['k']]() * e.get('g', 1); i = max(0, int(e['t'] * SR)); fx[i:i + len(x)] += x
+    x = (wind(e['d']) if e['k'] == 'wind' else K[e['k']]()) * e.get('g', 1); i = max(0, int(e['t'] * SR)); fx[i:i + len(x)] += x
 t = np.arange(n) / SR
 bed = .020 * (np.sin(2 * np.pi * 55 * t) + .6 * np.sin(2 * np.pi * 82.5 * t + .6 * np.sin(.31 * t))) * (.75 + .25 * np.sin(2 * np.pi * t / 17))
 gate = np.ones(n)                             # 低音在每次重击前和连续删除时让位，留出真正的安静

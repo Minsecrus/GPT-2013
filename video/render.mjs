@@ -76,7 +76,7 @@ if (process.argv.includes('--events')) {
   fs.writeFileSync(path.join(out, 'segs.txt'), segs.map(s => `file '${s.replaceAll('\\', '/')}'`).join('\n'));
   const mix = path.join(out, 'mix.wav'), wav = fs.existsSync(mix) ? mix : path.join(out, 'voice.wav');
   await done(ff(['-f', 'concat', '-safe', '0', '-i', path.join(out, 'segs.txt'), '-ss', f0 / fps, '-t', (f1 - f0) / fps, '-i', wav,
-    '-c:v', 'copy', '-af', 'volume=5dB,alimiter=limit=0.84:level=false', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', path.join(out, scene + '.mp4')]));
+    '-c:v', 'copy', '-af', 'volume=5dB,aresample=192000,alimiter=limit=0.76:level=false,aresample=48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', path.join(out, scene + '.mp4')]));
   console.log('frames', f1 - f0);
 }
 console.log('took', ((Date.now() - began) / 1000).toFixed(1), 's');
