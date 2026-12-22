@@ -1,0 +1,30 @@
+# 旁白 + 代码合成的音效 -> out/<场景>/mix.wav（事件来自同目录 events.json）
+import json, pathlib, sys, wave
+import numpy as np
+out = pathlib.Path(__file__).resolve().parent / 'out' / sys.argv[1]; SR = 48000; rng = np.random.default_rng(2013)
+with wave.open(str(out / 'voice.wav')) as w: v = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768
+n = len(v); fx = np.zeros(n + SR * 3); tm = lambda d: np.arange(int(d * SR)) / SR
+def key(g):                                   # 键盘：短噪声 + 低频触底
+    t = tm(.07); x = rng.standard_normal(len(t)); x = x - np.convolve(x, np.ones(9) / 9, 'same')
+    return g * (x * np.exp(-t * 260) * .5 + np.sin(2 * np.pi * (170 + 25 * rng.random()) * t) * np.exp(-t * 85) * .6)
+def hit(g): t = tm(1.6); return g * np.sin(2 * np.pi * (46 * t + 5 * (1 - np.exp(-t * 18)))) * np.exp(-t * 3.2)
+def fade(g): t = tm(.6); return g * np.sin(2 * np.pi * (520 * t - 260 * t * t)) * np.exp(-t * 7)
+def tick(g):                                  # 暖气片：短促的金属声
+    t = tm(.35); return g * sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((1870, .5, 38), (2950, .35, 52), (640, .6, 30)))
+def win(g):                                   # 胜利音效：三个上行的短音
+    t = tm(1.2); return g * sum(np.where(t > o, np.sin(2 * np.pi * f * (t - o)) * np.exp(-np.maximum(t - o, 0) * 5), 0) for f, o in ((392, 0), (523, .14), (659, .28)))
+K = {'tick': lambda: tick(.22), 'win': lambda: win(.07), 'hit2': lambda: hit(.16), 'key': lambda: key(.16), 'del': lambda: key(.22), 'hit': lambda: hit(.5), 'out': lambda: fade(.07)}
+ev = json.loads((out / 'events.json').read_text('utf-8'))
+for e in ev:
+    x = K[e['k']]() * e.get('g', 1); i = max(0, int(e['t'] * SR)); fx[i:i + len(x)] += x
+t = np.arange(n) / SR
+bed = .020 * (np.sin(2 * np.pi * 55 * t) + .6 * np.sin(2 * np.pi * 82.5 * t + .6 * np.sin(.31 * t))) * (.75 + .25 * np.sin(2 * np.pi * t / 17))
+gate = np.ones(n)                             # 低音在每次重击前和连续删除时让位，留出真正的安静
+for e in ev:
+    if e['k'] == 'hit': gate[max(0, int((e['t'] - .8) * SR)):int(e['t'] * SR)] = 0
+    if e['k'] == 'del': gate[max(0, int((e['t'] - .3) * SR)):int((e['t'] + .5) * SR)] = 0
+k = int(.12 * SR); gate = np.convolve(np.pad(gate, (k // 2, k - k // 2 - 1), 'edge'), np.ones(k) / k, 'valid') if n < 1e6 else np.interp(t, t[::480], np.convolve(np.pad(gate[::480], 6, 'edge'), np.ones(13) / 13, 'valid'))
+m = v + fx[:n] + bed * gate * np.minimum(1, t / 1.5) * np.minimum(1, (n / SR - t) / 2)
+peak = np.abs(m).max(); m *= min(1, .89 / peak)
+with wave.open(str(out / 'mix.wav'), 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m * 32767).astype('<i2').tobytes())
+print(f'mix {n / SR:.1f}s, events {len(ev)}, peak before limit {peak:.2f}')
