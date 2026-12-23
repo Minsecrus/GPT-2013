@@ -8,7 +8,7 @@ build(5, common=True,
        ('IPv4', 'I P V 四'), ('IPv6', 'I P V 六'), ('TP-Link 小路由器', 'T P Link 小 路由器'), ('F5', 'F 五'), ('弹 503', '弹 五零三'), ('来的 503', '来的 五零三'),
        ('2001:da8:9000:', '二零零一，D A 八，九零零零，'), ('/api/grab.php', ' A P I，grab 点 P H P，'), ('Python-urllib/2.7', 'Python url lib 二点七'),
        ('CentOS 6 / Nginx 1.2.x', 'Cent O S 六，Nginx 一点二点 X'), ('CentOS 6 上古老的 Nginx 1.2', 'Cent O S 六上，古老的 Nginx 一点二'), ('/64', '斜杠六十四'), ('limit_req_zone', 'limit req zone'),
-       ('444 状态码', '四四四 状态码'), ('403 与 444', '四零三，与 四四四'), ('nginx -t', 'Nginx 杠 T'), ('nginx -s reload', 'Nginx 杠 S，reload'), ('InnoDB', 'Inno D B'),
+       ('444 状态码', '四四四 状态码'), ('403 与 444', '四零三，与 四四四'), ('nginx -t', 'Nginx 杠 T'), ('nginx -s reload', 'Nginx 杠 S，reload'), ('Nginx', 'Engine X'), ('InnoDB', 'Inno D B'),
        ('600、', '六百。'), ('441、', '四百四十一。'), ('238、', '二百三十八。'), ('89、', '八十九。'), ('14……', '十四……'),
        ('失败：0', '失败，零'), ('顶端的 12', '顶端的十二'), ('报错：0', '报错，零'), ('学号：0', '学号，零'), ('库存：0', '库存，零'), ('0。', '零。'), ('连 IE 都', '连 I E 都'),
        # 以下是防止断错词、念错音

@@ -3,7 +3,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from narration import build
 build(4,
   say=[('一二·九', '一二九'), ('网络部 2013', '网络部 二零一三'), ('大量 500 报错', '大量 五百 报错'), ('4G 内存', '四 G 内存'), ('prefork', 'pre fork'),
-       ('IE6', 'I E 六'), ('CentOS 6.4', 'Cent O S 六点四'), ('Apache 2.2', 'Apache 二点二'),
+       ('IE6', 'I E 六'), ('CentOS 6.4', 'Cent O S 六点四'), ('Apache 2.2', 'Apache 二点二'), ('Nginx', 'Engine X'),
        ('PHP 5.3.3，短数组 [] 支持吗', 'PHP 五点三点三，短数组，支持吗'), ('PHP 5.3.3', 'PHP 五点三点三'), ('PHP 5.4', 'PHP 五点四'), ('5.3.x 版本', '五点三点 X 版本'), ('PHP 5.3', 'PHP 五点三'),
        ('MySQL 5.5', 'MySQL 五点五'), ('MyISAM', 'My I SAM'), ('InnoDB', 'Inno D B'), ("$_GET['stu_id']", 'GET stu I D'), ('stock > 0', 'stock 大于零'),
        ('array()', 'array'), ('utf8', 'U T F 八'), ('55 克', '五十五克'), ('失败请求 0', '失败请求，零'), ('19 毫秒', '十九毫秒'), ('停在 0 上', '停在 零 上'),

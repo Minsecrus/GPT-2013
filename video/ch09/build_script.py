@@ -5,7 +5,7 @@ build(9, common=True,
   # 书名号里带问号，自动断句会把「》」单独切成一句，这里手工合回去
   cut={'到了周六中午': [('到了周六中午，这股从 V2EX 溢出来的震动顺着网线漫进了知乎和新浪微博。', None),
                   ('正值开放注册不久、一线互联网架构师与设计师最活跃的知乎上，很快冒出个热度一路飙升的问题：', None), ('《如何评价东北大学先锋网 2014 新版官网？》', None)]},
-  say=[('IE8', 'I E 八'), ('Bootstrap 3.0.3', 'Bootstrap 三点零点三'), ('V2EX', 'V 二 E X'), ('一版 2014 官网', '一版 二零一四 官网'), ('先锋网 2014 新版', '先锋网 二零一四 新版'), ('WebGL', 'Web G L'),
+  say=[('IE8', 'I E 八'), ('Bootstrap 3.0.3', 'Bootstrap 三点零点三'), ('V2EX', 'V 二 E X'), ('Nginx', 'Engine X'), ('一版 2014 官网', '一版 二零一四 官网'), ('先锋网 2014 新版', '先锋网 二零一四 新版'), ('WebGL', 'Web G L'),
        ('jQuery', 'J Query'), ('Chrome 31', 'Chrome 三十一'), ('Firefox 26', 'Firefox 二十六'), ('那个 .edu.cn 的', '那个 点 edu 点 C N 的'), ('按 F12', '按 F 十二'), ('312 KB', '三百一十二 K B'), ('一百多 KB', '一百多 K B'),
        ('看 3D 了', '看 三 D 了'), ('HTML5 pushState', 'H T M L 五 push state'), ('4 KB', '四 K B'), ('GLSL', 'G L S L'), ('MIT', 'M I T'), ('OpenSSL', 'Open S S L'), ('（CVE-2014-0160）', '，C V E 二零一四 零一六零，'),
        ('~/archive/ 目录下的 resume_2013.pdf', 'archive 目录下的 resume 二零一三 点 P D F，'), ('~/archive/resume_2013.pdf', 'archive 里的 resume 二零一三 点 P D F'), ('@alibaba-inc.com', '艾特 alibaba 杠 inc 点 com'), ('@bytedance.com', '艾特 byte dance 点 com'),
