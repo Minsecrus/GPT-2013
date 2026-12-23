@@ -2,7 +2,7 @@ import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from narration import build
 build(12, common=True,
-  say=[('2014 级', '二零一四级'), ('14 级', '一四级'), ('2014 届', '二零一四届'), ('eBPF 验证器', 'E B P F 验证器'), ('OpenSSL', 'Open S S L'), ('DPDK', 'D P D K'), ('scanf', 'scan F'), ('F12', 'F 十二'),
+  say=[('2014 级', '二零一四级'), ('14 级', '一四级'), ('2014 年', '二零一四年'), ('eBPF 验证器', 'E B P F 验证器'), ('OpenSSL', 'Open S S L'), ('DPDK', 'D P D K'), ('scanf', 'scan F'), ('F12', 'F 十二'),
        ('X-NEU-Pioneer: Welcome-2014', 'X，N E U，Pioneer，Welcome 二零一四'), ('yishe、heshili、xinxixueguan、hanqing 和 nanhu', '一设、何世礼、信息学馆、汉卿、和南湖'),
        ('ls -la', 'L S 杠 L A'), ('base64', 'base 六十四'), ('if (len > sizeof(buf))', 'if，len 大于 size of buf，'), ('NOIP', 'N O I P'), ('CVE-2014-0160', 'C V E 二零一四，零一六零'), ('四〇八', '四零八'), ('0 -> 1', '零，到一'),
        # 以下是防止断错词、念错音

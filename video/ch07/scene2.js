@@ -205,7 +205,7 @@ keys(T('p65', '敲下'), 3, 5);
 at('p65', '周序', t => { foot(); tui(12, 21, ':' + typed('wq', t - T('p65', '敲下'), 5), { c: P.fg, w: 700 }); put(t, 'p65', [['周序不紧不慢地', 130], ['敲下保存，', 250]], { y: 260 }); });
 at('p65', '把贴满', t => { foot(); const k = io((t - T('p65', '装进')) / 1), y = 140 + 260 * k; rect(1320, y, 320, 210, P.fg); lab('NEU', 1360, y + 80, P.amb, { w: 700 }); lab('LINUX', 1490, y + 150, P.fg, { w: 700 }); if (k > .02) rect(1274, Math.max(300, y + 210 * (1 - k)), 412, 400, P.bg, { f: 1, a: k }); rect(1270, 300, 420, 560, P.fg, { r: 70 }); rect(1330, 560, 300, 230, P.dim, { r: 26 }); g.strokeStyle = P.fg; g.lineWidth = 3; g.beginPath(); g.arc(1480, 300, 60, Math.PI, 0); g.stroke(); put(t, 'p65', [['把贴满贴纸的', 111], ['深灰笔记本', 150, { w: 900 }], ['合上装进', 130], ['双肩包，', 195]], N8); });
 at('p65', '“只不过', t => { foot(); mail(3); put(t, 'p65', [['只不过眼下才', 111], ['二〇一三年底，', 111, { w: 900, c: P.amb }], ['外面大概还', 130, { gap: 14 }], ['没几个人', 180], ['意识到，', 156]], N8); });
-at('p65', '九月底', (t, u) => { foot(); road(clamp(2 + u * 1.5, 2, 6), 2); put(t, 'p65', [['九月底那封', 130, { c: P.amb }], ['RFC 邮件之后', 118, { w: 700, c: P.amb }], ['会发生', 200, { c: P.ice, outline: 2 }], ['什么。', 230, { c: P.ice, outline: 2 }]], N8); });
+at('p65', '九月底', (t, u) => { foot(); road(clamp(2 + u * 1.5, 2, 6), 2); put(t, 'p65', [['九月底那封', 130, { c: P.amb }], ['邮件之后', 118, { w: 700, c: P.amb }], ['会发生', 200, { c: P.ice, outline: 2 }], ['什么。', 230, { c: P.ice, outline: 2 }]], N8); });
 
 // ---- 走，吃鸡架 ----
 snd('p66.0', '一拍', 'hit', .8, .1);
@@ -246,7 +246,7 @@ at('p70.1', '脚步', (t, u) => { snow4(); lampR(1700); for (let i = 0; i < 12; 
 const NIGHT7 = '2013-12-10 21:40  沈阳 · 408 实验室';
 at('p71', '', t => { foot(NIGHT7); hall(0); for (let i = 0; i < 3; i++) disc(1632 + i * 13, 440, 4, P.grn, hash(Math.floor(t * 5), i) > .4 ? 1 : .2); put(t, 'p71', [['而在他们身后四楼', 97], ['408 实验室', 150, { w: 700 }], ['的暗处，', 170, { c: P.dim }]], N8); });
 at('p71', '那台', t => { foot(NIGHT7); pc(1480, 510, 1.7, t * 5, { c: P.dim }); put(t, 'p71', [['那台敞着侧板的', 104], ['老旧', 230], ['工控机', 230]], N8); });
-at('p71', '依旧', t => { foot(NIGHT7); for (let i = 0; i < 20; i++) { const x = 1160 + (i % 5) * 160, y = 200 + (i / 5 | 0) * 190, on = hash(Math.floor(t * 4 + hash(i, 1) * 3), i) > .5; if (on) for (let q = 4; q > 0; q--) disc(x, y, q * 15, P.grn, .07); disc(x, y, 9, P.grn, on ? 1 : .2); } put(t, 'p71', [['依旧安静地', 130], ['亮着', 104], ['细碎绿灯——', 130, { c: P.grn, w: 700 }]], N8); });
+at('p71', '依旧', t => { foot(NIGHT7); for (let i = 0; i < 20; i++) { const x = 1160 + (i % 5) * 160, y = 200 + (i / 5 | 0) * 190, on = hash(Math.floor(t * 4 + hash(i, 1) * 3), i) > .5; if (on) for (let q = 4; q > 0; q--) disc(x, y, q * 15, P.grn, .07); disc(x, y, 9, P.grn, on ? 1 : .2); } put(t, 'p71', [['依旧', 130], ['亮着', 104], ['细碎绿灯——', 130, { c: P.grn, w: 700 }]], N8); });
 for (let x = T('p71', '它的'); x < TL.dur - 1.4; x += 1.02) EV.push({ t: Math.ceil(x / 1.02) * 1.02 + .04, k: 'heart', g: x < T('p72') ? 1 : .7 });
 at('p71', '它的', t => { foot(NIGHT7); core(t, 1, beat(t)); put(t, 'p71', [['它的内核里，', 124, { w: 700 }], ['正悄无声息地', 104], ['跳动着', 260, { c: P.amb }]], N8); });
 at('p71', '一颗', t => { put(t, 'p71', [['一颗领先整个时代', 130], ['十年的', 300, { c: P.ice }]]); });
@@ -255,5 +255,5 @@ at('p71', '心脏', t => { ecg(0, W, 900, 260, { off: t * 627, a: .5 }); put(t, 
 
 // 附注：不念。四楼那扇暗着的窗里，那颗心还在跳；最后只剩它
 const END7 = TL.dur - 3.4;
-at('p72', '', t => { const k = io((t - END7) / 1.6), fade = clamp((TL.dur - .15 - t) / .9), b = beat(t); if (k < 1) { hall(0, { a: 1 - k }); put(t, 'p72', [['附注：', 48], ['eBPF 的首组 RFC 补丁', 60, { w: 400, c: P.fg }], ['确由 Alexei Starovoitov', 60, { w: 400, c: P.fg }], ['于 2013 年 9 月 30 日', 60, { w: 400, c: P.fg }], ['发到 netdev 邮件列表，', 60, { w: 400, c: P.fg }], ['相关代码自 2014 年起', 60, { w: 400, c: P.fg, gap: 18 }], ['才陆续合入 Linux 主线。', 60, { w: 400, c: P.fg }]].map(([s, z, o]) => [s, z, { ...o, a: 1 - k }]), N8); } const cx = 1644 + (960 - 1644) * k, cy = 435 + (540 - 435) * k; ecg(0, W, 540, 260, { off: t * 627, a: .4 * k * fade }); if (k > .3) rect(cx - 170 * k, cy - 290 * k, 340 * k, 460 * k, P.bg, { f: 1, a: k }); vm(cx, cy, (40 + 170 * k) * b, fade); });
+at('p72', '', t => { const k = io((t - END7) / 1.6), fade = clamp((TL.dur - .15 - t) / .9), b = beat(t); if (k < 1) { hall(0, { a: 1 - k }); put(t, 'p72', [['附注：', 48], ['eBPF 的首个补丁', 60, { w: 400, c: P.fg }], ['确由 Alexei Starovoitov', 60, { w: 400, c: P.fg }], ['于 2013 年 9 月 30 日', 60, { w: 400, c: P.fg }], ['发到 netdev 邮件列表，', 60, { w: 400, c: P.fg }], ['相关代码自 2014 年起', 60, { w: 400, c: P.fg, gap: 18 }], ['才陆续合入 Linux 主线。', 60, { w: 400, c: P.fg }]].map(([s, z, o]) => [s, z, { ...o, a: 1 - k }]), N8); } const cx = 1644 + (960 - 1644) * k, cy = 435 + (540 - 435) * k; ecg(0, W, 540, 260, { off: t * 627, a: .4 * k * fade }); if (k > .3) rect(cx - 170 * k, cy - 290 * k, 340 * k, 460 * k, P.bg, { f: 1, a: k }); vm(cx, cy, (40 + 170 * k) * b, fade); });
 flush(TL.dur); EV.sort((a, b) => a.t - b.t);
