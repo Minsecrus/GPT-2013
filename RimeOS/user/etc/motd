@@ -1,0 +1,8 @@
+Rime OS (雾凇) -- a 64-bit bare-metal kernel
+
+  rime_ring     asynchronous I/O over shared submission/completion rings
+  capabilities  no ambient authority: a process has what it was handed
+  per-core      scheduler, allocator, heap and NIC queues owned by one core each
+  packet hook   verified, JIT-compiled programs in the receive path
+
+Type "help" for commands.
