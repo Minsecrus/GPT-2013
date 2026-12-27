@@ -2,12 +2,12 @@ import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from narration import build
 build(4,
-  say=[('一二·九', '一二九'), ('网络部 2013', '网络部 二零一三'), ('大量 500 报错', '大量 五百 报错'), ('4G 内存', '四 G 内存'), ('prefork', 'pre fork'),
+  say=[('悄无声息', '巧无声息'), ('一二·九', '一二九'), ('网络部 2013', '网络部 二零一三'), ('大量 500 报错', '大量五零零报错'), ('4G 内存', '四 G 内存'), ('prefork', 'pre fork'),
        ('IE6', 'I E 六'), ('CentOS 6.4', 'Cent O S 六点四'), ('Apache 2.2', 'Apache 二点二'), ('Nginx', 'Engine X'),
        ('PHP 5.3.3，短数组 [] 支持吗', 'PHP 五点三点三，短数组，支持吗'), ('PHP 5.3.3', 'PHP 五点三点三'), ('PHP 5.4', 'PHP 五点四'), ('5.3.x 版本', '五点三点 X 版本'), ('PHP 5.3', 'PHP 五点三'),
-       ('MySQL 5.5', 'MySQL 五点五'), ('MyISAM', 'My I SAM'), ('InnoDB', 'Inno D B'), ("$_GET['stu_id']", 'GET stu I D'), ('stock > 0', 'stock 大于零'),
+       ('MySQL 5.5', 'MySQL 五点五'), ('MyISAM', 'My I SAM'), ('InnoDB', 'Inno D B'), ("的 $_GET['stu_id'] 直接", '的参数直接'), ('stock > 0', 'stock 大于零'),
        ('array()', 'array'), ('utf8', 'U T F 八'), ('55 克', '五十五克'), ('失败请求 0', '失败请求，零'), ('19 毫秒', '十九毫秒'), ('停在 0 上', '停在 零 上'),
-       ('float: left', 'float left'), ('display: inline;', 'display inline，'), ('*zoom: 1;', 'zoom 一，'),
+       ('设了 float: left 又', '设了左浮动，又'), ('display: inline; 再加个 *zoom: 1; 触发', 'inline，再加个 zoom，触发'),
        # 以下是防止断错词、念错音
        ('前两周周序', '前两周，周序'), ('挂在学校团委', '挂在 学校团委'), ('抢票页明晚', '抢票页，明晚'), ('怎么看线上日志', '怎么看 线上日志'), ('酷态科充电宝', '酷态科 充电宝'),
        ('指了指长桌边', '指了指 长桌边'), ('笔记本上开着', '笔记本上，开着'), ('脸色刷地白了', '脸色唰地，白了'), ('原本设的', '原本 设的'), ('脑门上腾地', '脑门上，腾地'),

@@ -10,4 +10,8 @@ def _ring():                                   # 铁环碰卡片
     t = tm(.8); return .035 * sum(np.where(t > o, np.sin(2 * np.pi * f * (t - o)) * np.exp(-np.maximum(t - o, 0) * 16), 0) for o, f in ((0, 4100), (.07, 5250), (.16, 3700), (.29, 4700)))
 def _knock():                                  # 指节敲桌面，两下
     t = tm(.5); return .30 * sum(np.where(t > o, (np.sin(2 * np.pi * 165 * (t - o)) + .4 * np.sin(2 * np.pi * 390 * (t - o))) * np.exp(-np.maximum(t - o, 0) * 55), 0) for o in (0, .17))
-K.update(pour=_pour, step=_step, ring=_ring, knock=_knock)
+def _slap():                                   # 巴掌拍在扶手上，一下
+    t = tm(.4); x = rng.standard_normal(len(t)); return .26 * (np.sin(2 * np.pi * 120 * t) * np.exp(-t * 38) + .55 * np.sin(2 * np.pi * 260 * t) * np.exp(-t * 60) + .35 * np.convolve(x, np.ones(6) / 6, 'same') * np.exp(-t * 90))
+def _buzz2():                                  # 手机在兜里震两下
+    t = tm(.6); on = ((t < .22) | ((t > .32) & (t < .54))).astype(float); on = np.convolve(on, np.ones(300) / 300, 'same'); return .10 * on * np.tanh(3 * np.sin(2 * np.pi * 148 * t)) * (.8 + .2 * np.sin(2 * np.pi * 23 * t))
+K.update(pour=_pour, pour2=lambda: _pour(1.7), step=_step, ring=_ring, knock=_knock, slap=_slap, buzz2=_buzz2)

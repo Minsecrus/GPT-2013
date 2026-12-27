@@ -2,6 +2,9 @@
 // 两条主线：两个线程（A 金、B 蓝）抢同一个临界区；一阵风，页脚那片银杏叶跟着它走，风停它就停
 const DAY13 = '2014-10-26', CLS = `${DAY13} 10:00  沈阳 · 大成教学馆`, LAB13 = `${DAY13} 13:00  沈阳 · 408 实验室`, NH13 = `${DAY13}  沈阳 · 南湖校区`, OUT13 = `${DAY13} 傍晚  沈阳 · 五五运动场`, NGT = `${DAY13} 夜  沈阳 · 南湖校区`;
 window.CHAP = '第十三章'; window.PLACE = CLS;
+// 只上画面、不念的字没有自己的时刻，这里指定它们几时出现
+const pin = (id, s, t, d = 0) => { const l = LN[id], i = l.text.indexOf(s); for (let k = 0; k < s.length; k++) l.ct[i + k] = t + k * d; };
+pin('p13', '2000000', T('p13') + .5); for (const [id, n, a, b] of [['p21', '1996842', .5, .9], ['p23', '1994109', .35, .7]]) { pin(id, 'Expected: 2000000 |', T(id)); pin(id, 'Actual:', T(id) + a); pin(id, n, T(id) + b); } pin('p41', 'trapasm.S', T('p41', '翻到') + .2);
 
 // ---- 银杏叶 ----
 const leafG = (x, y, k, r, { c = P.gold, rim, a = 1, fill = .28, v = 9, rk = 1 } = {}) => shift(x, y, () => { const e = q => { const th = -Math.PI / 2 + q * 1.13, R = 100 * (1 - .36 * Math.exp(-q * q / .0035) + .025 * Math.sin(q * 21)); return [Math.cos(th) * R, Math.sin(th) * R]; };
@@ -50,10 +53,10 @@ const cls = (t, { two = 0, row = 0, tag = 0, a = 1 } = {}) => { rect(1290, 100, 
 const clk = (h, m, { x = 1485, y = 500, r = 330 } = {}) => { disc(x, y, r, P.fg, 1, 0); for (let i = 0; i < 12; i++) { const q = i / 12 * 6.2832; line(x + Math.cos(q) * r * .87, y + Math.sin(q) * r * .87, x + Math.cos(q) * r * .97, y + Math.sin(q) * r * .97, i % 3 ? P.dim : P.fg, 5); } const d = (v, l) => [x + Math.sin(v * 6.2832) * l, y - Math.cos(v * 6.2832) * l]; line(x, y, ...d((h % 12 + m / 60) / 12, r * .52), P.fg, 14); line(x, y, ...d(m / 60, r * .78), P.amb, 8); disc(x, y, 14, P.fg); };
 // 南湖校区一角，方位按公开坐标折算，只画本章用到的四处
 const MP = { 南门: [1468, 860], 大成教学馆: [1679, 650], 信息学馆: [1720, 220], 五五运动场: [1230, 558] };
-const map13 = (t, { road = 1, way, k = 0, hot = [] } = {}) => { rect(1100, 110, 770, 800, P.faint, { r: 10 }); lab('北 ↑', 1120, 158, P.faint); line(1468, 860, 1468, 170, P.faint, 14); line(1130, 614, 1840, 614, P.faint, 10); line(1468, 260, 1840, 260, P.faint, 10); for (let i = 0; i < 9; i++) for (const d of [-1, 1]) disc(1468 + d * 26, 838 - i * 27, 9, P.gold, i < road * 9 ? .95 : .15);
+const map13 = (t, { road = 1, way, k = 0, hot = [] } = {}) => { rect(1100, 110, 770, 800, P.faint, { r: 10 }); lab('北 ↑', 1120, 158, P.faint); line(1468, 860, 1468, 170, P.faint, 14); line(1130, 614, 1840, 614, P.faint, 10); line(1468, 260, 1840, 260, P.faint, 10); for (let i = 0; i < 21; i++) for (const d of [-1, 1]) if (i !== 8) disc(1468 + d * 26, 838 - i * 27, 9, P.gold, i < road * 21 ? .95 : .15);   // 银杏从南门一直种到信息学馆路口
   if (way) stroke(way, k, P.amb, 8); for (const s in MP) { const [x, y] = MP[s], h = hot.includes(s); rect(x - 24, y - 24, 48, 48, P.bg, { f: 1, r: 6 }); rect(x - 24, y - 24, 48, 48, h ? P.amb : P.fg, { f: h, r: 6 }); lab(s, x + (s === '南门' ? 90 : 0), y + (s === '南门' ? 12 : s === '大成教学馆' ? 68 : -40), h ? P.amb : P.fg, { al: 'c', w: 700 }); } };
 const lap = (t, k = 1, { c = P.fg, body = 90, x = 1485, y = 720, scr } = {}) => { const hh = 430 * k; if (hh > 24) { rect(x - 320, y - hh, 640, hh, P.bg, { f: 1, r: 14 }); rect(x - 320, y - hh, 640, hh, c, { r: 14, lw: 5 }); if (scr && k > .85) { g.save(); g.translate(x - 296, y - hh + 24); scr(592, hh - 46); g.restore(); } } else rect(x - 320, y - 26, 640, 26, c, { r: 8, lw: 5 }); rect(x - 350, y, 700, body, P.bg, { f: 1, r: 12 }); rect(x - 350, y, 700, body, c, { r: 12, lw: 5 }); rect(x - 90, y + 10, 180, 12, P.faint, { f: 1, r: 6 }); };
-const STK = [['NEU', 'amb', -210, -300, -.06], ['LINUX', 'fg', 60, -330, .05], ['^_^', 'grn', -180, -140, .07], ['三好街', 'red', 70, -150, -.05]];
+const STK = [['NEU', 'blue', -210, -300, -.06], ['LINUX', 'fg', 60, -330, .05], ['^_^', 'grn', -180, -140, .07], ['三好街', 'red', 70, -150, -.05]];
 const slim = (t, k = 1) => { lap(t, k, { body: 22, y: 700 }); if (k > .5) STK.forEach(([s, c, x, y, r]) => shift(1485 + x, 700 + y * k, () => { rect(-16, -44, cells(s) * 20 + 32, 66, P[c]); lab(s, 0, 2, P[c], { w: 700 }); }, 1.25, r)); };
 // 临界区：两边各一扇门，A 从左进，B 从右进。a、b 是走到哪里（0 门外，1 屋里）
 const crit = (t, a, b, y = 220) => { const bad = a > .6 && b > .6, c = bad ? P.red : P.fg, w = v => Math.abs(Math.sin(v * 20)) * -10; if (bad) rect(1215, y, 540, 480, c, { f: 1, a: .22 }); rect(1215, y, 540, 480, c, { lw: 6 }); for (const x of [1207, 1747]) rect(x, y + 180, 16, 270, P.bg, { f: 1 }); lab('临界区', 1485, y + 66, c, { al: 'c', w: 700 }); kid(1140 + 250 * a, y + 430 + w(a), 1.7, P.gold); kid(1830 - 250 * b, y + 430 + w(b), 1.7, P.blue); lab('A', 1140 + 250 * a, y + 536, P.gold, { al: 'c', w: 700 }); lab('B', 1830 - 250 * b, y + 536, P.blue, { al: 'c', w: 700 }); };
@@ -87,7 +90,7 @@ at('p02.2', '踩上去', (t, u) => { fo(t, NH13); const w = (u / 1.04) % 1, up =
 // ---- 上午十点，大成教学馆 ----
 at('p03.0', '', t => { fo(t); clk(10, 0); put(t, 'p03.0', [['上午', 195], ['十点，', 380, { c: P.amb }]], N8); });
 at('p03.0', '大成', t => { fo(t); const k = ease((t - T('p03.0', '三楼')) / .4); rect(1130, 210, 710, 700, P.fg); poly([[1100, 210], [1870, 210], [1830, 170], [1140, 170]], P.dim, .8); for (let r = 0; r < 5; r++) for (let q = 0; q < 7; q++) { const y = 240 + r * 130, me = r === 2; rect(1160 + q * 96, y, 66, 88, me && k ? P.amb : P.faint, { f: me && k > 0, a: me ? Math.max(.3, k) : .9 }); } if (k) lab('3F', 1078, 556, P.amb, { w: 700, a: k }); put(t, 'p03.0', [['大成教学馆', 156], ['三楼的', 250, { c: P.amb }], ['阶梯教室里', 130]], N8); });
-at('p03.0', '坐着', t => { fo(t); cls(t); put(t, 'p03.0', [['坐着', 104], ['大半个', 230], ['大三计科班。', 126, { w: 900 }]], N8); });
+at('p03.0', '坐着', t => { fo(t); cls(t); put(t, 'p03.0', [['坐着', 104], ['大半个', 230], ['来补课的', 150, { c: P.amb }], ['大三计科班。', 126, { w: 900 }]], N8); });
 at('p03.1', '', t => { fo(t); cls(t, { row: 1 }); put(t, 'p03.1', [['最后一排', 190], ['靠窗的', 190], ['角落里，', 190]], N8); });
 at('p03.1', '却混', t => { fo(t); cls(t, { row: 1, two: t > T('p03.1', '两个') }); put(t, 'p03.1', [['却混着', 104], ['两个', 250, { c: P.amb }], ['明显串错年级的', 104, { w: 700 }], ['身影——', 156]], N8); });
 at('p03.1', '大二的', t => { fo(t); for (let i = 0; i < 7; i++) if (i !== 3) kid(1170 + i * 105, 880, .75, P.faint); kid(1485, 830, 2.9, P.amb); lab('2013 级', 1485, 930, P.amb, { al: 'c', w: 700 }); put(t, 'p03.1', [['大二的', 170], ['周序，', 330, { c: P.amb }]], N8); });
@@ -162,9 +165,14 @@ const E3 = [0, .42, .84].map(d => T('p14.0', '连敲') + d); E3.forEach(x => EV.
 at('p14.0', '', t => { fo(t, LAB13); const p = E3.some(x => t > x && t < x + .2); ent(1485, 500, p, { k: 1.3, c: P.grn }); const n = E3.filter(x => t > x).length; for (let i = 0; i < 3; i++) disc(1405 + i * 80, 780, 18, P.grn, 1, i < n); put(t, 'p14.0', [['顾宁不放心，', 126, { w: 700 }], ['又连敲了', 104], ['三次', 280, { c: P.grn }], ['回车。', 170]], N8); });
 at('p14.1', '', (t, u) => { fo(t, LAB13); win3(1100, 130, 770, 720, 'terminal'); for (let i = 0; i < 4; i++) { lab('$ ./peterson', 1130, 240 + i * 156, P.dim); if (i === 0 || u > (i - 1) * .3) lab('Result: 2000000', 1130, 292 + i * 156, P.grn, { w: 700 }); } put(t, 'p14.1', [['三次全是', 130], ['严丝合缝的', 156], ['两百万。', 195, { c: P.grn }]], N8); });
 at('p15', '', (t, u) => { fo(t, LAB13); kid(1400, 850, 3, P.grn); for (let i = 0; i < 6; i++) { const v = (u * .4 + i / 6) % 1; disc(1500 + v * 330, 405 - v * 110 + Math.sin(i * 2.3) * 26 * v, 8 + v * 38, P.fg, .75 * (1 - v) * clamp(v * 8), 0); } put(t, 'p15', [['他长出一口气，', 111, { w: 700 }], ['带着几分少年人', 92], ['证实自己没错的', 92], ['小得意，', 195, { c: P.grn }]], N8); });
-at('p15', '侧头', t => { fo(t, LAB13); lab408(t, ['顾宁'], { 顾宁: [70, 13.4], 周序: [77, 13.4] }, { hide: ['许嘉言'] }); put(t, 'p15', [['侧头看向周序：', 104], ['“学长，', 230, { dx: -100 }], ['你看，', 190]], N8); });
-const turns = (t, { v = 1.1 } = {}) => { rect(1330, 380, 310, 230, P.fg, { lw: 6 }); lab('临界区', 1485, 430, P.fg, { al: 'c', w: 700 }); for (const i of [0, 1]) { const c = [P.gold, P.blue][i]; for (let q = 0; q < 5; q++) { const w = ((t * v + q * 2 + i) % 10) / 10, x = w < .4 ? 1100 + 300 * w / .4 : w < .5 ? 1485 : 1570 + 310 * (w - .5) / .5, y = 510 + (i ? 1 : -1) * 200 * (w < .4 ? 1 - io(w / .4) : w < .5 ? 0 : io((w - .5) / .5)); rect(x - 24, y - 16, 48, 32, c, { f: 1, r: 8, a: Math.min(1, w * 9, (1 - w) * 9) }); } } };
-at('p15', '连跑', t => { fo(t, LAB13); turns(t); put(t, 'p15', [['连跑', 156], ['四百万次', 210, { c: P.grn }], ['切换，', 190]], N8); });
+at('p15', '侧头', t => { fo(t, LAB13); lab408(t, [], { 顾宁: [70, 13.4], 周序: [77, 13.4] }, { hide: ['许嘉言', '顾宁'] }); tui(70, 13.4, '■ 顾宁', { c: P.grn, w: 700 }); put(t, 'p15', [['侧头看向周序：', 104], ['“学长，', 230, { dx: -100 }], ['你看，', 190]], N8); });
+// 一次只放一个：s 是第 n 个线程离进门还差几拍，0 到 1 之间在框里，前一个整块出了框后一个才进门，其余在门外排队
+const turns = (t, { v = 1.1 } = {}) => { rect(1330, 380, 310, 230, P.fg, { lw: 6 }); lab('临界区', 1485, 430, P.fg, { al: 'c', w: 700 }); const n0 = Math.floor(t * v); for (let n = n0 - 3; n <= n0 + 4; n++) { const s = t * v - n, i = ((n % 2) + 2) % 2, d = i ? 1 : -1; let x, y, a = 1;
+  if (s < 0) { const m = Math.floor(-s), q = m + 1 - io((m + 1 + s) / .35), z = Math.max(0, q); x = 1290 - 72 * z; y = 510 + d * Math.min(150, 78 * z); a = clamp(3.2 - z); }
+  else if (s < 1) { x = s < .3 ? 1290 + 195 * io(s / .3) : s < .6 ? 1485 : 1485 + 205 * io((s - .6) / .3); y = 510; }
+  else { x = 1690 + (s - 1) * 62; y = 510 + d * 70 * io((s - 1) / 1.6); a = clamp(3.4 - s); }
+  rect(x - 24, y - 16, 48, 32, [P.gold, P.blue][i], { f: 1, r: 8, a }); } };
+at('p15', '连跑', t => { fo(t, LAB13); turns(t); put(t, 'p15', [['连跑', 156], ['八百万次', 210, { c: P.grn }], ['切换，', 190]], N8); });
 at('p15', '一次都', t => { fo(t, LAB13); turns(t); text('0', 1485, 880, 150, { al: 'c', mono: 1, w: 700, c: P.grn }); put(t, 'p15', [['一次都没', 170], ['撞车。”', 280, { c: P.grn }]], N8); });
 
 // ---- 周序的桌面 ----

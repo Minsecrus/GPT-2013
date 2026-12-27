@@ -1,4 +1,4 @@
-# 成片核对：帧数、音画同步、响度、解码、长黑屏。用法：python verify.py ch05 [ch06 …]
+# 成片核对：帧数、音画同步、有没有带上最新的混音、响度、解码、长黑屏。用法：python verify.py ch05 [ch06 …]
 import json, pathlib, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -15,6 +15,8 @@ def job(c):
     I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', log)[-1]); pk = float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', log)[-1]); err = len(re.findall(r'(?i)error|invalid|corrupt', log)); blk = re.findall(r'black_start:([\d.]+).*?black_duration:([\d.]+)', log)
     if got != want: bad.append('帧数不符')
     if max(map(abs, off)) > 40: bad.append('音画不同步')
+    m, v = d / 'mix.wav', d / 'voice.wav'
+    if not m.exists() or not v.stat().st_mtime <= m.stat().st_mtime <= f.stat().st_mtime: bad.append('没有带上最新的混音')
     if pk > -.8: bad.append('峰值过高')
     if not -20 < I < -15: bad.append('响度异常')
     if err: bad.append('解码有错')

@@ -2,15 +2,19 @@ import json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from narration import build
 build(14, common=True,
-  say=[('~/archive/resume_2013.tex', 'archive 里的 resume 二零一三 点 T E X'), ('Vue.js', 'Vue 点 J S'), ('Spring Boot 1.0', 'Spring Boot 一点零'), ('Docker 1.0', 'Docker 一点零'), ('BOSS 直聘', 'Boss 直聘'),
+  say=[('悄无声息', '巧无声息'), ('三百六十五天的', '三百六十五天的文件'), ('Vue.js', 'Vue 点 J S'), ('Spring Boot 1.0', 'Spring Boot 一点零'), ('Docker 1.0', 'Docker 一点零'), ('BOSS 直聘', 'Boss 直聘'),
        ('2014年2月', '二零一四年二月'), ('2014年4月', '二零一四年四月'), ('2014年6月', '二零一四年六月'), ('2014年7月13日', '二零一四年七月十三日'),
-       ('OpenSSL CVE-2014-0160', 'Open S S L，C V E 二零一四，零一六零'), ('1.x 版本', '一点 X 版本'), ('Linux 3.x', 'Linux 三点 X'), ('WebGL', 'Web G L'), ('C/C++', 'C、C 加加'), ('CTO', 'C T O'), ('IPO', 'I P O'), ('O2O', 'O to O'), ('InnoDB', 'Inno D B'),
-       ('SELECT ... FOR UPDATE', 'select for update'), ('cgroups', 'C groups'), ('veth pair', 'V eth pair'), ('Caffe', 'Cafe'), ('Core Ultra X7 358H + Arc B390', 'Core Ultra X 七三五八 H 加 Arc B 三九零'), ('NPU', 'N P U'), ('TOPS', 'Tops'),
+       ('震惊全球的 OpenSSL', '震惊全球的 Open S S L 漏洞'), ('1.x 版本', '一点 X 版本'), ('Linux 3.x', 'Linux 三点 X'), ('WebGL', 'Web G L'), ('C/C++', 'C、C 加加'), ('CTO', 'C T O'), ('IPO', 'I P O'), ('纪录', '记录'), ('O2O', 'O to O'), ('InnoDB', 'Inno D B'),
+       ('SELECT ... FOR UPDATE ', '用这条语句，'), ('cgroups', 'C groups'), ('veth pair', 'V eth pair'), ('Caffe', 'Cafe'), ('Core Ultra X7 358H + Arc B390', 'Core Ultra X 七三五八 H 加 Arc B 三九零'), ('NPU', 'N P U'), ('TOPS', 'Tops'),
        ('骁龙 8 至尊版', '骁龙八至尊版'), ('16G 内存', '十六 G 内存'), ('ARM NEON 8-bit', 'Arm Neon 八 bit'), ('NEON SIMD', 'Neon S I M D'), ('ARM 架构', 'Arm 架构'), ('32 位', '三十二位'), ('压成 8 位', '压成八位'), ('im2col', 'I M to col'), ('45W', '四十五瓦'),
        ('4 小时 02 分钟', '四小时零二分钟'), ('19 条', '十九条'), ('3 份', '三份'), ('0%', '百分之零'), ('周同学 · 某工科院校计算机在读 · 坐标沈阳', '周同学，某工科院校计算机在读，坐标沈阳'),
        # 连续的中文不加空格、不加逗号断开；只把念错的字换成同音字
        ('啪地多出', '啪的多出'), ('慢条斯理地', '慢条斯理的'), ('量一量', '良一良'), ('设为隐藏', '设围隐藏'), ('条件的行', '条件的航'), ('同好', '同浩'),
        ('重活一世', '虫活一世')],
+  # 文件路径、漏洞编号只上画面
+  cut={'他在笔记本上': [('他在笔记本上敲开那个沉睡了整整三百六十五天的', None), ('~/archive/resume_2013.pdf，', 1.2), ('切进连接着二〇二六年的隧道分屏，敲下一行带着几分纪念意味的话：', None)],
+       '他故意隐去': [('他故意隐去了今年春天震惊全球的 OpenSSL', None), ('CVE-2014-0160，', 1.0), ('也没提那座火遍知乎和微博的三维雪夜先锋网，甚至没留自己的真实 GitHub 链接。', None),
+                  ('档案上也隐去了全名和校名，只有干干净净的基础信息：周同学 · 某工科院校计算机在读 · 坐标沈阳，底下贴了一份精简克制的技术清单——Linux 3.x 内核与网络协议栈、高并发与 MySQL 底层调优、Docker 与容器网络、WebGL 图形渲染、C/C++ 与底层数值计算优化。', None), ('求职状态选的则是轻飘飘的“在读学生，仅作技术交流”。', None)]},
   pre={'第十四章': 5.0, '二〇一四年十一月十九日': .3, '沈阳的供暖': .5, '周序按亮右边': .5, '他在笔记本上': .8, '三十九毫秒': .5, '他并没有打算': .4, '晚上八点整': .9, '九点半': 1.0, '十一点一刻': 1.0, '短短一个晚上': .5, '这一夜他': .7, '合上笔记本前': .8, '时代已经': .7},
   post={'第十四章': 1.2, '二〇一四年十一月十九日': .8, '距离周序': 1.2, '周序坐在上铺': .7, '贴满廉价': .8, '两台同样': 1.2, '周序按亮右边': 1.0, '一年前的今晚': 1.3, '而四个月前': .8, '周序收回视线': .9, '隔着十三年': 1.6, '去年今晚': 1.1, '三十九毫秒': .6, 'Vue.js': .8, '一年过去': 1.4, '周序对着那行字': .8,
         '如今的互联网': .8, '他故意隐去': .8, '晚上八点整': 1.4, '不到一刻钟': .9, '周序看着屏幕乐了': .6, '“多半是': .8, '屏幕那端显示': .6, '“卧槽': .9, '周序摇了摇头': .7, '发完，他把': .8, '九点半': .7, '这一回': .7, '屏幕那端沉默': 1.6, '随后弹出': .8, '周序看着屏幕微弱': .8, '一连推掉': 1.2,
@@ -19,4 +23,6 @@ build(14, common=True,
 f = pathlib.Path(__file__).resolve().parent / 'script.json'; L = json.loads(f.read_text('utf-8'))
 for l in L:
     if 'edge' in l: l['edge'] = re.sub(r'(?<=[\u3007\u4e00-\u9fff]) +(?=[\u3007\u4e00-\u9fff])', '', l['edge'])
+for l in L:                                       # 「X7 358H」中间的空格要留着，合起来会念成七三五八
+    if 'edge' in l: l['edge'] = l['edge'].replace('X 七三五八 H', 'X 七 三五八 H')
 f.write_text(json.dumps(L, ensure_ascii=False, indent=1), 'utf-8')

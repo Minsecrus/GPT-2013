@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>第二十八章 穿过拱廊的光，装不下的房间</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:100vw}</style>
+<canvas id="c"></canvas>
+<!-- film.js 有几十兆，加载慢；render.mjs 看到 renderAt 就问 ready，那时分镜还没加载完，会截到黑帧。这里让 ready 一直等到整页和内嵌图片都好 -->
+<script>{ let f; Object.defineProperty(window, 'ready', { set: v => { f = v; }, get: () => new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok)).then(() => Promise.all([f, window.IMGS28])) }); }</script>
+<script src="../out/ch28/timeline.js"></script><script src="../kinetic.js"></script><script src="../kit.js"></script><script src="../props.js"></script><script src="../stage.js"></script><script src="../campus.js"></script>
+<script src="../ch15/base.js"></script><script src="../rime.js"></script><script src="../mist.js"></script><script src="../rail.js"></script><script src="../out/ch28/film.js"></script><script src="kit28.js"></script><script src="kit28b.js"></script><script src="kit28c.js"></script><script src="scene.js"></script><script src="scene2.js"></script><script src="scene3.js"></script>

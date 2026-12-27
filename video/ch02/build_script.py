@@ -2,7 +2,7 @@ import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from narration import build
 build(2,
-  say=[('~/archive/resume_2013.pdf', 'resume 二零一三'), ('resume_2013.pdf', 'resume 二零一三'), ('~/archive/', 'archive'), ('3.50', '三块五'),
+  say=[(' ~/archive/resume_2013.pdf ', '这份简历'), (' resume_2013.pdf ', '简历'), ('~/archive/ 目录', '归档目录'), ('八舍附近', '八设附近'), ('一舍的夜灯', '一设的夜灯'), ('3.50', '三块五'),
        ('VC++ 6.0', 'VC 加加 6.0'), ('ε-δ', 'epsilon delta'), ('取地址符 &', '取地址符'), ('a[i] 前面加个 &', 'a i 前面加个取地址符'),
        ('scanf', 'scan f'), ('getchar', 'get char'), ('Ctrl+F5', 'Control F5'),
        # 以下是防止断错词、念错音

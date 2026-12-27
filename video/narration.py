@@ -40,7 +40,7 @@ def build(num, say=(), cut={}, mute={}, post={}, pre={}, common=False):
                 if e != s: l['edge'] = e
             out.append(l)
     assert norm(''.join(P)) == norm(''.join(l['text'] for l in out)), '朗读稿与正文不一致'
-    if len(used) < len(say): print('没用上的改读：', [a for a, _ in say if a not in used])
+    if miss := [a for a, _ in say if a not in used]: print('没用上的改读：', miss)          # 只看本章自己写的，COMMON 里的不算
     (root / f'ch{num:02d}/script.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), 'utf-8')
     rd = [l for l in out if 'silent' not in l]
     sec = sum(units(l.get('edge', l['text'])) for l in rd) / 260 * 60 + sum(l['post'] + l.get('pre', 0) + l.get('silent', 0) for l in out)

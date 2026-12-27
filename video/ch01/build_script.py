@@ -6,7 +6,7 @@ paras = [p for p in (root / 'chapters/1.md').read_text('utf-8').split('\n') if p
 clean = lambda p: re.sub(r'^(#+|>\s*\*|>|\*)\s*', '', p.strip().strip('`')).replace('`', '').strip()
 P = [clean(p) for p in paras]
 at = lambda s: next(i for i, p in enumerate(P) if p.startswith(s))      # 按开头定位段落，不写死序号
-SAY = [('Ctrl+C', 'Control C'), ('VC++ 6.0', 'VC 加加 6.0'), ('（谭浩强 著）', ''), ('~/archive/', 'archive'), ('S3', 'S 三'),
+SAY = [('Ctrl+C', 'Control C'), ('VC++ 6.0', 'VC 加加 6.0'), ('（谭浩强 著）', ''), (' ~/archive/ 目录', '归档目录'), ('推开一舍', '推开一设'), ('S3', 'S 三'),
        ('摘下耳机长舒', '摘下耳机，长舒')]                                # 不断开会念成「机长」
 split = lambda p: [s for s in re.findall(r'.+?(?:[。！？]+[”）]*|$)', p) if s.strip()]
 
@@ -34,6 +34,7 @@ while i < len(P):
         for k, (s, mute) in enumerate(segs):
             l = {'id': f'p{i:02d}' + (f'.{k}' if len(segs) > 1 else ''), 'text': s, 'post': .22}
             if k == len(segs) - 1: l['post'] = POST.get(i, .48)
+            if '~/archive/' in s: l['post'] = .9                        # 路径不念，多留一会儿让人看清
             if k == 0 and i in PRE: l['pre'] = PRE[i]
             if mute: l['silent'] = mute
             else:

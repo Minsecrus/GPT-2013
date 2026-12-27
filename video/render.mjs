@@ -1,4 +1,5 @@
 // 逐帧渲染：node render.mjs <场景目录> [--workers 5] [--fps 30] [--stills 1,2.5,...]  只重渲画面有变化的 10 秒块
+// 默认让浏览器用显卡直接把画布编码成 H.264（比逐帧导出 JPEG 再交给 x264 快 5 倍以上）；没有硬件编码或要对比时加 --x264
 // 页面需提供 window.ready (Promise) 与 window.renderAt(t)，并画在 <canvas id="c"> 上
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -37,7 +38,7 @@ async function open(scale) {
     return r.result.value;
   };
   await send('Page.navigate', { url: scale ? url.replace(/s=[^&]*$/, 's=' + scale) : url });
-  for (let i = 0; !(await run('typeof window.renderAt==="function"').catch(() => false)); i++) {
+  for (let i = 0; !(await run('typeof window.renderAt==="function"&&document.readyState==="complete"').catch(() => false)); i++) {
     if (i > 100) throw new Error('页面没有加载出 renderAt'); await sleep(100);
   }
   await run('window.ready.then(()=>1)');
@@ -48,6 +49,11 @@ async function open(scale) {
 }
 const shot = async (b, t, type, q) => Buffer.from((await b.run(
   `renderAt(${t}),document.getElementById('c').toDataURL('image/${type}',${q})`)).split(',')[1], 'base64');
+// 在页面里编码第 a 到 z 帧，返回 H.264 裸流。两条路画质、偏色相当，但文件头不同，所以块名里带 -w，不和 x264 的块混拼
+const encode = (a, z) => `(async()=>{const c=document.getElementById('c'),out=[];let bad;const e=new VideoEncoder({output:k=>{const b=new Uint8Array(k.byteLength);k.copyTo(b);out.push(b)},error:x=>bad=x});
+  e.configure({codec:c.width>1920?'avc1.640033':'avc1.640028',width:c.width,height:c.height,framerate:${fps},bitrate:${opt('scale', 1) > 1 ? 40e6 : 14e6},bitrateMode:'variable',hardwareAcceleration:'prefer-hardware',latencyMode:'quality',avc:{format:'annexb'}});
+  for(let f=${a};f<${z};f++){renderAt(f/${fps});const v=new VideoFrame(c,{timestamp:Math.round((f-${a})*1e6/${fps}),duration:Math.round(1e6/${fps})});e.encode(v,{keyFrame:(f-${a})%${fps * 5}===0});v.close();while(e.encodeQueueSize>4&&!bad)await new Promise(r=>setTimeout(r,1));if(bad)throw bad}
+  await e.flush();e.close();const u=new Uint8Array(out.reduce((n,b)=>n+b.length,0));let o=0;for(const b of out){u.set(b,o);o+=b.length}let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)})()`;
 const ff = args => spawn('ffmpeg', ['-y', '-v', 'error', ...args], { stdio: ['pipe', 'inherit', 'inherit'] });
 const done = async p => { const [c] = await once(p, 'exit'); if (c) throw new Error('ffmpeg 退出码 ' + c); };
 
@@ -67,12 +73,13 @@ if (process.argv.includes('--events')) {
     finally { await b.close(); } }));
 } else {
   const probe = await open(), total = Math.round(await probe.run('TL.dur') * fps); await probe.close();
-  const size = 10 * fps, n = Math.ceil(total / size), dir = path.join(out, 'chunks'); fs.mkdirSync(dir, { recursive: true });
+  const slow = process.argv.includes('--x264'), size = 10 * fps, n = Math.ceil(total / size), dir = path.join(out, 'chunks'); fs.mkdirSync(dir, { recursive: true });
   const pool = async (list, scale, job) => { const q = [...list]; await Promise.all(Array.from({ length: Math.min(workers, q.length) }, async () => { const b = await open(scale); try { while (q.length) await job(b, q.shift()); } finally { await b.close(); } })); };
   const span = c => [c * size, Math.min(total, (c + 1) * size)], all = [...Array(n).keys()], name = [];
-  await pool(all, .5, async (b, c) => { const [a, z] = span(c); name[c] = path.join(dir, `${await b.run(`fingerprint(${a},${z},${fps})`)}-${opt('scale', 1)}x${fps}-${z - a}.mp4`); });
+  await pool(all, .5, async (b, c) => { const [a, z] = span(c); name[c] = path.join(dir, `${await b.run(`fingerprint(${a},${z},${fps})`)}-${opt('scale', 1)}x${fps}-${z - a}${slow ? '' : '-w'}.mp4`); });
   const need = all.filter(c => !fs.existsSync(name[c]) && name.indexOf(name[c]) === c); console.log(`共 ${n} 块，重渲 ${need.length} 块`);
   await pool(need, undefined, async (b, c) => { const [a, z] = span(c), tmp = name[c].replace('.mp4', '.part.mp4');
+    if (!slow) { const e = ff(['-f', 'h264', '-r', fps, '-i', '-', '-c', 'copy', tmp]), end = done(e); e.stdin.end(Buffer.from(await b.run(encode(a, z)), 'base64')); await end; fs.renameSync(tmp, name[c]); return; }
     const e = ff(['-f', 'image2pipe', '-c:v', 'mjpeg', '-r', fps, '-i', '-', '-c:v', 'libx264', '-threads', '2', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', fps, tmp]), end = done(e);
     try { for (let f = a; f < z; f++) if (!e.stdin.write(await shot(b, f / fps, 'jpeg', .96))) await once(e.stdin, 'drain'); } finally { e.stdin.end(); }
     await end; fs.renameSync(tmp, name[c]); });

@@ -29,8 +29,8 @@ const laptop = (c, r, w, h, o = {}) => { box(c, r, w, h, '', { c: P.fg, ...o });
 // 宿舍平面图：谁在说话，谁亮
 const SEAT = { 周序: [71, 9], 赵磊: [79, 14], 李航: [79, 20] };
 const plan = (on = [], move = {}) => { box(60, 3, 32, 21, '一舍四楼'); wipe(76, 3, 10, 1); tui(76, 3, '══════════', { c: P.ice }); tui(77, 4, '╫╫╫╫╫╫╫╫', { c: P.amb }); wipe(62, 23, 6, 1); tui(62, 23, '╴    ╶', {}); [[62, 6], [62, 13], [83, 6]].forEach(([c, r]) => { box(c, r, 7, 5, '', { c: P.faint }); });
-  for (const n in SEAT) { const [c, r] = move[n] ?? SEAT[n], y = on.includes(n); tui(c, r, (y ? '■ ' : '□ ') + n, { c: y ? P.amb : P.dim, w: y ? 700 : 400 }); } };
-const ptr = (x, y, k = .55) => shift(x, y, () => art(0, 0, ['█', '██', '███', '████', '█████', '██████', '███', '█ ██'], { c: P.fg }), k);
+  for (const n in SEAT) { const [c, r] = move[n] ?? SEAT[n], y = on.includes(n); tui(c, r, (y ? '■ ' : '□ ') + n, { c: y ? window.WHO?.(n) ?? P.amb : P.dim, w: y ? 700 : 400 }); } };
+const ptr = (x, y, k = .55) => shift(x, y, () => { g.beginPath(); [[0, 0], [0, 118], [27, 93], [47, 139], [70, 129], [50, 84], [86, 84]].forEach(([a, b]) => g.lineTo(a, b)); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = P.bg; g.stroke(); g.fillStyle = P.fg; g.fill(); }, k);
 const jit = (t, a) => (hash(Math.floor(t * 30)) - .5) * a;
 const rbox = (c, r, w, h, o) => { tui(c, r, '╭' + '─'.repeat(w - 2) + '╮', o); tui(c, r + h - 1, '╰' + '─'.repeat(w - 2) + '╯', o); for (let i = 1; i < h - 1; i++) { tui(c, r + i, '│', o); tui(c + w - 1, r + i, '│', o); } };
 const man = (c, r, step, o = {}) => art(c, r, [' o ', '/█\\', step ? '/ \\' : ' │ '], { c: P.dim, ...o });

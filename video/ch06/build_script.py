@@ -3,9 +3,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from narration import build
 build(6, common=True,
   say=[('A4 打印纸', 'A 四打印纸'), ('先锋网 2014 寒假', '先锋网 二零一四 寒假'), ('4G 牌照', '四 G 牌照'), ('4G 服务', '四 G 服务'), ('4G 商用', '四 G 商用'), ('高漫 M7', '高漫 M 七'),
-       ('Bootstrap 3，', 'Bootstrap 三，'), ('3.0.3', '三点零点三'), ('IE8', 'I E 八'), ('IPv6', 'I P V 六'), ('13 级', '一三级'), ('444', '四四四'), ('CentOS 6', 'Cent O S 六'), ('Nginx 1.2', 'Nginx 一点二'), ('Nginx', 'Engine X'), ('/64', '斜杠六十四'),
-       ('libpcap', 'lib P cap'), ('sk_buff', 'S K buff'), ('TCP/IP 详解', 'TCP IP 详解'), ('Linux 3.x', 'Linux 三点 X'), ('Linux 3.2', 'Linux 三点二'), ('PACKET_MMAP', 'packet M map'), ('TPACKET_V3', 'T packet V 三'),
-       ('PF_RING', 'P F ring'), ('smp_affinity', 'S M P affinity'), ('6WIND', 'six wind'), ('dpdk.org', 'D P D K 点 org'), ('82576', '八二五七六'),
+       ('Bootstrap 3，', 'Bootstrap 三，'), ('3.0.3', '三点零点三'), ('IE8', 'I E 八'), ('IPv6', 'I P V 六'), ('13 级', '一三级'), ('444', '四四四'), ('CentOS 6', 'Cent O S 六'), ('Nginx 1.2', 'Nginx 一点二'), ('Nginx', 'Engine X'), ('按 /64 子网', '按六十四位子网'),
+       ('libpcap', 'lib P cap'), ('分配释放 sk_buff', '分配释放缓冲区'), ('TCP/IP 详解', 'TCP IP 详解'), ('Linux 3.x', 'Linux 三点 X'), ('Linux 3.2', 'Linux 三点二'), ('合入的 PACKET_MMAP 第三代', '合入的第三代'), ('环形缓冲区 TPACKET_V3', '环形缓冲区'), ('TPACKET_V3 零拷贝', '零拷贝'),
+       ('PF_RING', 'P F ring'), ('中断亲和性 smp_affinity 绑死', '中断亲和性，绑死'), ('6WIND', 'six wind'), ('刚在 dpdk.org 发起', '刚发起'), ('82576', '八二五七六'),
        # 以下是防止断错词、念错音
        ('十二列栅格', '十二列 栅格'), ('刚更到', '刚耕到'), ('打算上万兆口', '打算上 万兆口'),
        ('陈骁新贴', '陈骁 新贴'), ('低着头刷手机', '低着头，刷手机'), ('手机刷网页', '手机刷 网页'), ('叼着根棒棒糖的', '叼着根 棒棒糖的'), ('笔尖落在', '笔尖 落在'), ('美工部出身', '美工部 出身'),
