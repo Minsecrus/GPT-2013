@@ -4,6 +4,7 @@ import argparse, asyncio, hashlib, json, pathlib, re, subprocess, sys
 import edge_tts
 import numpy as np
 import locks
+from edge_archive import edge_script
 sys.stdout.reconfigure(encoding='utf-8')
 ap = argparse.ArgumentParser(); ap.add_argument('char'); ap.add_argument('good'); ap.add_argument('wrong'); ap.add_argument('scenes', nargs='+')
 ap.add_argument('--skip', default=''); ap.add_argument('--only', default='', help='只查这些词里的该字，逗号分隔'); ap.add_argument('--voice', default='zh-CN-YunjianNeural'); ap.add_argument('--rate', default='-4%')
@@ -53,7 +54,7 @@ async def main():
     jobs = []
     for sc in A.scenes:
         tl = {l['id']: l['t0'] for l in json.loads((here / 'out' / sc / 'timeline.js').read_text('utf-8')[len('window.TL='):])['lines']}
-        for l in json.loads((here / sc / 'script.json').read_text('utf-8')):
+        for l in edge_script(sc):
             if 'silent' in l: continue
             say = l.get('edge', l['text']); no = {k for w in skip for m in re.finditer(re.escape(w), say) for k in range(*m.span())}
             ok = {k for w in only for m in re.finditer(re.escape(w), say) for k in range(*m.span())}

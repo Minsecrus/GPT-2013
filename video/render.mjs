@@ -2,6 +2,7 @@
 // 默认让浏览器用显卡直接把画布编码成 H.264（比逐帧导出 JPEG 再交给 x264 快 5 倍以上）；没有硬件编码或要对比时加 --x264
 // 页面需提供 window.ready (Promise) 与 window.renderAt(t)，并画在 <canvas id="c"> 上
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -12,9 +13,23 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const scene = process.argv[2];
 const opt = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const fps = +opt('fps', 30), workers = +opt('workers', 5), out = path.join(root, 'out', scene);
+const vox = process.argv.includes('--vox');
+if (vox && !/^ch\d{2}$/.test(scene)) throw Error('Expected a numbered episode');
+const fps = +opt('fps', 30), workers = +opt('workers', vox ? 3 : 5), out = path.join(root, 'out', vox ? 'vox' : '', scene);
 const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const url = pathToFileURL(path.join(root, scene, 'index.html')).href + '?s=' + opt('scale', 1);  // --scale 2 即 4K
+const entry = path.join(root, vox ? 'out/vox/scenes' : '', scene, 'index.html');
+const url = pathToFileURL(entry).href + '?s=' + opt('scale', 1);  // --scale 2 即 4K
+// The isolated VOX builds start with a cold cache. Track source inputs instead of drawing
+// every frame twice. Any change invalidates that whole episode's picture cache.
+function sceneDigest() {
+  const html = fs.readFileSync(entry, 'utf8');
+  const hash = createHash('sha256').update(html).update(fs.readFileSync(fileURLToPath(import.meta.url)));
+  for (const [, src] of html.matchAll(/<script\s+src=["']([^"']+)["']/g))
+    hash.update(fs.readFileSync(path.resolve(root, scene, src)));
+  for (const file of ['CascadiaMono.ttf', 'NotoSansSC-VF.ttf', 'NotoSerifSC-VF.ttf'])
+    hash.update(fs.readFileSync(path.join('C:/Windows/Fonts', file)));
+  return hash.update(String(fs.statSync(chrome).mtimeMs)).digest('hex').slice(0, 24);
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function open(scale) {
@@ -59,7 +74,9 @@ const done = async p => { const [c] = await once(p, 'exit'); if (c) throw new Er
 
 // 多个进程排队：占住本机端口当锁，进程退出自动释放。整片渲染同时只有一个，检查和定格图最多三个
 async function hold(ports, what) { for (let said = 0; ; said = 1) { for (const p of ports) { const s = net.createServer(); if (await new Promise(r => { s.once('error', () => r(false)); s.listen({ port: p, host: '127.0.0.1', exclusive: true }, () => r(true)); })) { s.unref(); return; } } if (!said) console.log('排队等待：' + what); await sleep(1000); } }
-const light = ['--events', '--check', '--stills'].some(k => process.argv.includes(k)); await hold(light ? [47321, 47322, 47323] : [47311], light ? '检查/定格图' : '整片渲染');
+const light = ['--events', '--check', '--stills'].some(k => process.argv.includes(k));
+if (vox && !light) await hold([47500 + Number(scene.slice(2))], '同集渲染');
+await hold(light ? [47321, 47322, 47323] : vox ? [47311, 47312] : [47311], light ? '检查/定格图' : '整片渲染');
 const began = Date.now(), stills = opt('stills', '');
 if (process.argv.includes('--events')) {
   const b = await open(); fs.writeFileSync(path.join(out, 'events.json'), JSON.stringify(await b.run('EVENTS'))); await b.close();
@@ -76,7 +93,15 @@ if (process.argv.includes('--events')) {
   const slow = process.argv.includes('--x264'), size = 10 * fps, n = Math.ceil(total / size), dir = path.join(out, 'chunks'); fs.mkdirSync(dir, { recursive: true });
   const pool = async (list, scale, job) => { const q = [...list]; await Promise.all(Array.from({ length: Math.min(workers, q.length) }, async () => { const b = await open(scale); try { while (q.length) await job(b, q.shift()); } finally { await b.close(); } })); };
   const span = c => [c * size, Math.min(total, (c + 1) * size)], all = [...Array(n).keys()], name = [];
-  await pool(all, .5, async (b, c) => { const [a, z] = span(c); name[c] = path.join(dir, `${await b.run(`fingerprint(${a},${z},${fps})`)}-${opt('scale', 1)}x${fps}-${z - a}${slow ? '' : '-w'}.mp4`); });
+  const version = vox ? sceneDigest() : null;
+  if (vox) {
+    const wav = path.join(out, 'mix.wav');
+    if (!fs.existsSync(wav) || ['voice.wav', 'timeline.js', 'events.json'].some(f => fs.statSync(path.join(out, f)).mtimeMs > fs.statSync(wav).mtimeMs)) throw Error('请先重新生成新版混音');
+    for (const c of all) {
+      const [a, z] = span(c);
+      name[c] = path.join(dir, `${version}-${a}-${opt('scale', 1)}x${fps}-${z-a}${slow ? '' : '-w'}.mp4`);
+    }
+  } else await pool(all, .5, async (b, c) => { const [a, z] = span(c); name[c] = path.join(dir, `${await b.run(`fingerprint(${a},${z},${fps})`)}-${opt('scale', 1)}x${fps}-${z - a}${slow ? '' : '-w'}.mp4`); });
   const need = all.filter(c => !fs.existsSync(name[c]) && name.indexOf(name[c]) === c); console.log(`共 ${n} 块，重渲 ${need.length} 块`);
   await pool(need, undefined, async (b, c) => { const [a, z] = span(c), tmp = name[c].replace('.mp4', '.part.mp4');
     if (!slow) { const e = ff(['-f', 'h264', '-r', fps, '-i', '-', '-c', 'copy', tmp]), end = done(e); e.stdin.end(Buffer.from(await b.run(encode(a, z)), 'base64')); await end; fs.renameSync(tmp, name[c]); return; }
@@ -85,8 +110,11 @@ if (process.argv.includes('--events')) {
     await end; fs.renameSync(tmp, name[c]); });
   fs.writeFileSync(path.join(out, 'segs.txt'), name.map(s => `file '${s.replaceAll('\\', '/')}'`).join('\n'));
   const mix = path.join(out, 'mix.wav'), wav = fs.existsSync(mix) ? mix : path.join(out, 'voice.wav');
+  const final = path.join(out, scene + '.mp4'), target = vox ? path.join(out, scene + '.part.mp4') : final;
+  if (vox && version !== sceneDigest()) throw Error('渲染期间画面来源发生变化');
   await done(ff(['-f', 'concat', '-safe', '0', '-i', path.join(out, 'segs.txt'), '-i', wav, '-map', '0:v', '-map', '1:a',
-    '-c:v', 'copy', '-af', 'volume=5dB,aresample=192000,alimiter=limit=0.76:level=false,aresample=48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', path.join(out, scene + '.mp4')]));
+    '-c:v', 'copy', '-af', 'volume=5dB,aresample=192000,alimiter=limit=0.76:level=false,aresample=48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', target]));
+  if (vox) fs.renameSync(target, final);
   for (const f of fs.readdirSync(dir)) if (!name.includes(path.join(dir, f))) fs.rmSync(path.join(dir, f));
   console.log('frames', total);
 }

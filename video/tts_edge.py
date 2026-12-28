@@ -4,11 +4,12 @@
 import argparse, asyncio, hashlib, json, pathlib, subprocess, sys, time
 import edge_tts
 import locks
+from edge_archive import edge_script
 sys.stdout.reconfigure(encoding='utf-8')
 ap = argparse.ArgumentParser(); ap.add_argument('scene'); ap.add_argument('--voice', default='zh-CN-YunjianNeural'); ap.add_argument('--rate', default='-4%')
 A = ap.parse_args(); here = pathlib.Path(__file__).resolve().parent
 vo, cache = here / 'out' / A.scene / 'voice', here / 'out/tts-cache'; vo.mkdir(parents=True, exist_ok=True); cache.mkdir(parents=True, exist_ok=True)
-lines = [l for l in json.loads((here / A.scene / 'script.json').read_text('utf-8')) if 'silent' not in l]; gate = asyncio.Semaphore(6)
+lines = [l for l in edge_script(A.scene) if 'silent' not in l]; gate = asyncio.Semaphore(6)
 
 async def one(l):
     say = l.get('edge', l['text']); key = hashlib.sha1(f'{A.voice}|{A.rate}|{say}'.encode()).hexdigest()[:16]

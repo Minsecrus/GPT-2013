@@ -6,15 +6,11 @@ paras = [p for p in (root / 'chapters/1.md').read_text('utf-8').split('\n') if p
 clean = lambda p: re.sub(r'^(#+|>\s*\*|>|\*)\s*', '', p.strip().strip('`')).replace('`', '').strip()
 P = [clean(p) for p in paras]
 at = lambda s: next(i for i, p in enumerate(P) if p.startswith(s))      # 按开头定位段落，不写死序号
-SAY = [('Ctrl+C', 'Control C'), ('VC++ 6.0', 'VC 加加 6.0'), ('（谭浩强 著）', ''), (' ~/archive/ 目录', '归档目录'), ('推开一舍', '推开一设'), ('S3', 'S 三'),
-       ('摘下耳机长舒', '摘下耳机，长舒')]                                # 不断开会念成「机长」
 split = lambda p: [s for s in re.findall(r'.+?(?:[。！？]+[”）]*|$)', p) if s.strip()]
 
-sys.path.insert(0, str(here.parent)); from narration import hang
 sample = json.loads((here.parent / 'ch01-delete/script.json').read_text('utf-8'))
 for l in sample:
     l.pop('say', None)                                                  # say 是给本机语音用的读音
-    if hang(l['text']) != l['text']: l['edge'] = hang(l['text'])
 sample[-1]['post'] = .6
 a, b = at('光标微闪'), at('像潮水缓缓退去后'); cv0, cv1 = at('周序从头到尾') - 9, at('周序从头到尾')
 assert P[cv0] == '周序', P[cv0]
@@ -37,11 +33,6 @@ while i < len(P):
             if '~/archive/' in s: l['post'] = .9                        # 路径不念，多留一会儿让人看清
             if k == 0 and i in PRE: l['pre'] = PRE[i]
             if mute: l['silent'] = mute
-            else:
-                e = s
-                for x, y in SAY: e = e.replace(x, y)
-                e = hang(e)
-                if e != s: l['edge'] = e
             out.append(l)
     i += 1
 norm = lambda s: re.sub(r'\s', '', s)
@@ -52,10 +43,9 @@ if want != got:
 assert len({l['id'] for l in out}) == len(out), '句子编号重复'
 (here / 'script.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), 'utf-8')
 u = lambda s: len(re.findall(r'[\u3007\u4e00-\u9fff]', s)) + 2 * len(re.findall(r'[A-Za-z]+|\d+(?:\.\d+)?', s))
-rd = [l for l in out if 'silent' not in l]; sec = sum(u(l.get('edge', l['text'])) for l in rd) / 260 * 60
+rd = [l for l in out if 'silent' not in l]; sec = sum(u(l['text']) for l in rd) / 260 * 60
 sec += sum(l['post'] + l.get('pre', 0) + l.get('silent', 0) for l in out)
 print(f'正文逐字一致；{len(out)} 句，念 {len(rd)}，只上画面 {len(out) - len(rd)}，预计 {sec / 60:.1f} 分钟')
 for l in out:
     if 'silent' in l: print(f"  不念 {l['id']:7s}{l['silent']:>5}s  {l['text'][:46]!r}")
-    if 'edge' in l: print(f"  改读 {l['id']:7s}{l['edge'][:60]}")
 print('最长的句子：', sorted(((u(l['text']), l['id']) for l in rd), reverse=True)[:6])

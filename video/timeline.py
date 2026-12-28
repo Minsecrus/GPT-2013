@@ -1,10 +1,12 @@
 # 把逐句配音拼成一条音轨，并输出逐词时间轴。用法：python timeline.py <场景目录> [--lock]
 # --lock：只改读音时用，其余句子保持原来的开始时间，画面就只需重渲改过的那几块
+# --take 目录：在指定目录读 voice/ 并写时间轴和整轨，便于对比同一份稿子的不同配音
 # 输出 out/<场景>/timeline.js 与 voice.wav；silent 的句子不出声，只占时间
 import json, sys, wave, difflib, pathlib
 import numpy as np
 root = pathlib.Path(__file__).resolve().parent; here = root / sys.argv[1]
-out = root / 'out' / sys.argv[1]; vo = out / 'voice'; SR = 48000
+out = pathlib.Path(sys.argv[sys.argv.index('--take') + 1]) if '--take' in sys.argv else root / 'out' / sys.argv[1]
+vo = out / 'voice'; SR = 48000
 script = json.loads((here / 'script.json').read_text('utf-8'))
 cues = {c['id']: c for c in json.loads((vo / 'cues.json').read_text('utf-8'))}
 
@@ -12,7 +14,7 @@ def load(p):
     with wave.open(str(p)) as w:
         assert w.getsampwidth() == 2 and w.getnchannels() == 1, p
         r = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768
-    loud = np.flatnonzero(np.abs(x) > 0.006)
+    loud = np.flatnonzero(np.abs(x) > (0.001 if '--soft-tails' in sys.argv else 0.006))
     x = x[:min(len(x), loud[-1] + int(.06 * r))]          # 只裁尾部静音，开头不动，词时间才准
     n = int(len(x) * SR / r)
     return np.interp(np.arange(n) / SR, np.arange(len(x)) / r, x)

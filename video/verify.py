@@ -3,10 +3,13 @@ import json, pathlib, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 sys.stdout.reconfigure(encoding='utf-8'); root = pathlib.Path(__file__).resolve().parent / 'out'
+if '--vox' in sys.argv:
+    root = root / 'vox'
+    sys.argv.remove('--vox')
 run = lambda *a: subprocess.run(a, capture_output=True)
 pcm = lambda p: np.frombuffer(run('ffmpeg', '-v', 'error', '-i', str(p), '-ac', '1', '-ar', '8000', '-f', 's16le', '-').stdout, '<i2').astype(float)
 def job(c):
-    d = root / c; f = d / f'{c}.mp4'; tl = json.loads((d / 'timeline.js').read_text('utf-8')[len('window.TL='):]); want = round(tl['dur'] * 30); bad = []
+    d = root / c; f = d / f'{c}.mp4'; tl = json.loads((d / 'timeline.js').read_text('utf-8')[len('window.TL='):]); want = int(tl['dur'] * 30 + .5); bad = []
     log = run('ffmpeg', '-hide_banner', '-i', str(f), '-vf', 'scale=320:-1,blackdetect=d=3.5:pix_th=0.06', '-af', 'ebur128=peak=true', '-f', 'null', '-').stderr.decode('utf-8', 'replace')
     got = int(re.sub(r'\D', '', run('ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', str(f)).stdout.decode()) or 0)
     a, b, off = pcm(f), pcm(d / 'voice.wav'), []

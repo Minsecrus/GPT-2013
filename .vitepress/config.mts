@@ -60,7 +60,7 @@ export default defineConfig({
   base: "/GPT-2013/",
   cleanUrls: true,
   lastUpdated: false,
-  srcExclude: ["README.md", "LICENSE", "RimeOS/**", "RimeGrad/**"],
+  srcExclude: ["README.md", "LICENSE", "RimeOS/**", "RimeGrad/**", "video/out/**"],
   themeConfig: {
     siteTitle: "GPT-2013",
     sidebar: {
