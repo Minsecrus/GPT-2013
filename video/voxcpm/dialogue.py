@@ -19,6 +19,7 @@ def collect():
         old = read(first/'plan.json')
         now = read(path/'plan.json')
         tl = {x['id']:x for x in read(path/'timeline.js')['lines']}
+        before = {x['id']:x['text'] for x in read(first/'timeline.js')['lines']}
         if len(old) != len(now):
             raise ValueError(f'{scene} grouping changed')
         for i, group in enumerate(now):
@@ -29,7 +30,10 @@ def collect():
                 # Pacing edits can change the number of punctuation marks.
                 return [(x['id'], x['a'], x['who'],
                          re.sub(r'\W+', '', tl[x['id']]['text'][x['a']:x['b']])) for x in g]
-            if spans(group) != spans(old[i]):
+            # A line rewritten in the book since the first edition only has to keep its speaker.
+            rewritten = any(before.get(x['id']) != tl[x['id']]['text'] for x in group)
+            same = [(x['id'], x['who']) for x in group] == [(x['id'], x['who']) for x in old[i]]
+            if not same or not rewritten and spans(group) != spans(old[i]):
                 raise ValueError((scene, i, 'different lines'))
             voice = f'{scene}/seg/{i:03}.wav'
             for root in [OUT, OUT/'首版']:
