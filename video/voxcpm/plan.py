@@ -84,8 +84,20 @@ def prepare(name):
             shutil.copytree(src/'seg',dest/'seg',dirs_exist_ok=True)
             for fn in ['seg.json','report.json']:
                 shutil.copyfile(src/fn,dest/fn)
-        if [(l['id'],l['text']) for l in lines] != [(l['id'],l['text']) for l in json.loads((src/'timeline.js').read_text('utf8').removeprefix('window.TL='))['lines']]:
+        trial=json.loads((src/'timeline.js').read_text('utf8').removeprefix('window.TL='))['lines']
+        # Lines rewritten after the trial keep its grouping. lines/ch37.json lists only those.
+        edits=read(HERE/'lines/ch37.json')
+        changed={l['id']:l['text'] for l,t in zip(lines,trial) if l['text']!=t['text']}
+        if [l['id'] for l in lines]!=[l['id'] for l in trial] or set(changed)!=set(edits):
             raise ValueError('ch37 changed')
+        for key,text in changed.items():
+            parts=[p for g in plan for p in g if p['id']==key]
+            if [[p['who'],p['style']] for p in parts]!=[e[:2] for e in edits[key]]:
+                raise ValueError(('ch37 speakers',key))
+            positions=offsets(''.join(e[2] for e in edits[key]),text)
+            for part,(_,_,say) in zip(parts,edits[key]):
+                idx,positions=positions[:len(say)],positions[len(say):]
+                part.update(say=say,offsets=idx,a=idx[0],b=idx[-1]+1,text=text[idx[0]:idx[-1]+1])
     else:
         dialogue=read(HERE/'lines'/f'{name}.json')
         if set(dialogue)!={l['id'] for l in lines if 'silent' not in l}:
